@@ -1,0 +1,3024 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Collega Group — IT Operations & ESB Workspace</title>
+
+  <!-- GUARD AKSES DIVISI: HANYA IZINKAN DIVISI IT -->
+  <script>
+    (function () {
+      const REDIRECT_MAP = {
+        marketing: 'esb.html?divisi=marketing',
+        bd: 'bd.html',
+        it: 'dashboard.html'
+      };
+      const raw = localStorage.getItem('kgi_portal_session') || sessionStorage.getItem('kgi_portal_session');
+      if (!raw) {
+        window.location.replace('login.html?divisi=it');
+        return;
+      }
+      try {
+        const session = JSON.parse(raw);
+        const div = (session.division || '').toLowerCase();
+        if (div !== 'it') {
+          window.location.replace(REDIRECT_MAP[div] || 'login.html?divisi=it');
+        }
+      } catch (e) {
+        localStorage.removeItem('kgi_portal_session');
+        sessionStorage.removeItem('kgi_portal_session');
+        window.location.replace('login.html?divisi=it');
+      }
+    })();
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --brand-primary: #154652;
+      --brand-dark: #0C2229;
+      --brand-gold: #D4AF37;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F4F6F8;
+      color: #0F172A;
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+
+    /* Executive Dark Teal Banner */
+    .hero-banner {
+      background-color: #0C2229;
+      background-image:
+        radial-gradient(at 100% 0%, rgba(21, 70, 82, 0.9) 0px, transparent 58%),
+        radial-gradient(at 0% 100%, rgba(15, 45, 54, 0.95) 0px, transparent 52%);
+    }
+
+    /* Sidebar Navigation Links */
+    .sb-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #475569;
+      transition: all 0.16s ease;
+    }
+    .sb-link:hover {
+      background-color: #F1F5F9;
+      color: #0F172A;
+    }
+    .sb-link.active {
+      background-color: #154652;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px -2px rgba(21, 70, 82, 0.28);
+    }
+    .sb-link.active i {
+      color: #E5C687 !important;
+    }
+    .sb-link.active #sidebarReportCount {
+      background-color: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+    }
+
+    /* Report Sub-tabs */
+    .subtab-btn {
+      padding: 10px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748B;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .subtab-btn:hover { color: #0F172A; }
+    .subtab-btn.active {
+      color: #154652;
+      border-bottom-color: #154652;
+    }
+
+    /* Interactive Cards */
+    .dash-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+
+    .module-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .module-card:hover {
+      transform: translateY(-2px);
+      border-color: #CBD5E1;
+      box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.08);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #154652;
+      box-shadow: 0 0 0 3px rgba(21, 70, 82, 0.12);
+    }
+
+    .iframe-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 60 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      border-radius: 0 !important;
+      margin: 0 !important;
+    }
+
+    .pdf-export-mode .no-print { display: none !important; }
+    .pdf-export-mode #reportSheet {
+      box-shadow: none !important;
+      border: none !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+    }
+    .break-inside-avoid {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    @media print {
+      @page { size: A4 portrait; margin: 14mm 12mm; }
+      body { background: #FFFFFF !important; }
+      .no-print { display: none !important; }
+      #reportSheet { box-shadow: none !important; border: none !important; padding: 0 !important; }
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
+  </style>
+</head>
+<body class="min-h-screen flex bg-[#F4F6F8] text-slate-900">
+
+  <!-- MOBILE SIDEBAR BACKDROP -->
+  <div id="mobileOverlay" onclick="window.toggleSidebar(false)" class="no-print hidden fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-[2px] lg:hidden"></div>
+
+  <!-- ====================================================================== -->
+  <!-- SIDEBAR KIRI                                                           -->
+  <!-- ====================================================================== -->
+  <aside id="appSidebar" class="no-print fixed lg:sticky top-0 left-0 z-50 h-screen w-[272px] shrink-0 bg-white border-r border-slate-200/90 flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0">
+
+    <!-- TOP: BRAND LOGO & MENU -->
+    <div class="flex flex-col flex-1 overflow-y-auto">
+      <div class="px-5 py-4 border-b border-slate-200/80 flex items-center justify-between bg-slate-50/50">
+        <div onclick="window.switchView('home')" class="flex items-center gap-3 cursor-pointer min-w-0">
+          <img src="kgi@3x.png" alt="Collega Group" class="h-11 w-auto object-contain shrink-0"
+               onerror="this.style.display='none'; document.getElementById('sbLogoText').classList.remove('hidden');">
+          <span id="sbLogoText" class="hidden font-extrabold text-base tracking-tight text-[#154652]">COLLEGA</span>
+          <div class="h-7 w-[1px] bg-slate-200 shrink-0"></div>
+          <div class="min-w-0 leading-tight">
+            <span class="block text-[11px] font-extrabold text-slate-900 uppercase tracking-wider">IT Operations</span>
+            <span class="block text-[10px] font-medium text-slate-500 truncate">ESB & Infrastructure</span>
+          </div>
+        </div>
+
+        <button type="button" onclick="window.toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- NAVIGATION LIST -->
+      <div class="p-3.5 space-y-5">
+        <div>
+          <div class="px-3 pb-2 flex items-center justify-between">
+            <span class="text-[10px] font-mono-code font-bold uppercase tracking-wider text-slate-400">Workspace Utama</span>
+            <span class="text-[10px] font-mono-code font-bold text-[#154652] bg-[#154652]/10 px-2 py-0.5 rounded-md">IT MODE</span>
+          </div>
+          <nav class="space-y-1">
+            <button type="button" id="nav-home" onclick="window.switchView('home')" class="sb-link active">
+              <span class="flex items-center gap-2.5">
+                <i data-lucide="layout-dashboard" class="w-4 h-4 text-slate-400"></i>
+                <span>Command Center</span>
+              </span>
+            </button>
+
+            <button type="button" id="nav-esb" onclick="window.switchView('esb')" class="sb-link">
+              <span class="flex items-center gap-2.5">
+                <i data-lucide="database" class="w-4 h-4 text-slate-400"></i>
+                <span>Master Data ESB POS</span>
+              </span>
+            </button>
+
+            <button type="button" id="nav-memos" onclick="window.switchView('memos')" class="sb-link">
+              <span class="flex items-center gap-2.5">
+                <i data-lucide="git-pull-request" class="w-4 h-4 text-slate-400"></i>
+                <span>Approval & Pratinjau Memo</span>
+              </span>
+              <span id="sidebarReadyMemoCount" class="text-[11px] font-mono-code font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md">0</span>
+            </button>
+
+            <button type="button" id="nav-report" onclick="window.switchView('report')" class="sb-link">
+              <span class="flex items-center gap-2.5">
+                <i data-lucide="wrench" class="w-4 h-4 text-slate-400"></i>
+                <span>Report Pekerjaan IT</span>
+              </span>
+              <span id="sidebarReportCount" class="text-[11px] font-mono-code font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">0</span>
+            </button>
+
+            <button type="button" id="nav-users" onclick="window.switchView('users')" class="sb-link">
+              <span class="flex items-center gap-2.5">
+                <i data-lucide="shield" class="w-4 h-4 text-slate-400"></i>
+                <span>Manajemen Akses Akun</span>
+              </span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- PINTASAN CEPAT -->
+        <div class="pt-3 border-t border-slate-100">
+          <div class="px-3 pb-2 text-[10px] font-mono-code font-bold uppercase tracking-wider text-slate-400">Aksi & Integrasi</div>
+          <div class="space-y-1">
+            <button type="button" onclick="window.openNewItActivity()" class="sb-link">
+              <span class="flex items-center gap-2.5">
+                <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-600"></i>
+                <span>Catat Pekerjaan IT</span>
+              </span>
+            </button>
+
+            <button type="button" onclick="window.switchReportTab('preview')" class="sb-link">
+              <span class="flex items-center gap-2.5">
+                <i data-lucide="file-check-2" class="w-4 h-4 text-slate-400"></i>
+                <span>Cetak Laporan PDF A4</span>
+              </span>
+            </button>
+
+
+
+            <a href="index.html" class="sb-link no-underline">
+              <span class="flex items-center gap-2.5">
+                <i data-lucide="arrow-left-circle" class="w-4 h-4 text-slate-400"></i>
+                <span>Portal Depan (4 Divisi)</span>
+              </span>
+            </a>
+          </div>
+        </div>
+
+        <!-- DIVISI LAIN (TERKUNCI) -->
+        <div class="pt-3 border-t border-slate-100">
+          <div class="px-3 pb-2 text-[10px] font-mono-code font-bold uppercase tracking-wider text-slate-400">Otorisasi Terpisah</div>
+          <div class="space-y-1">
+            <div class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-400 bg-slate-50 border border-slate-100 cursor-not-allowed select-none">
+              <span class="flex items-center gap-2">
+                <i data-lucide="megaphone" class="w-3.5 h-3.5"></i>
+                <span>Divisi Marketing</span>
+              </span>
+              <i data-lucide="lock" class="w-3 h-3"></i>
+            </div>
+            <div class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-400 bg-slate-50 border border-slate-100 cursor-not-allowed select-none">
+              <span class="flex items-center gap-2">
+                <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
+                <span>Business Development</span>
+              </span>
+              <i data-lucide="lock" class="w-3 h-3"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM: LIVE CONNECTION & USER PROFILE -->
+    <div class="p-3.5 border-t border-slate-200/80 bg-slate-50/80 space-y-2.5">
+      <div class="grid grid-cols-2 gap-1.5">
+        <div class="px-2.5 py-1.5 rounded-lg border border-slate-200/80 bg-white">
+          <span class="block text-[9px] font-mono-code uppercase text-slate-400">Firebase</span>
+          <span id="rtdbStatusBadge" class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-600">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            <span>Sync...</span>
+          </span>
+        </div>
+
+        <div class="px-2.5 py-1.5 rounded-lg border border-slate-200/80 bg-white">
+          <span class="block text-[9px] font-mono-code uppercase text-slate-400">ESB Server</span>
+          <span id="sidebarConnBadge" class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-600">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            <span>Offline</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between p-2 rounded-xl bg-white border border-slate-200/90 shadow-xs">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="sbUserAvatar" class="w-8 h-8 rounded-lg bg-[#154652] text-[#E5C687] text-xs font-extrabold flex items-center justify-center shrink-0">
+            R
+          </div>
+          <div class="min-w-0 leading-tight">
+            <div id="sbUserName" class="text-xs font-bold text-slate-900 truncate">Rahman Ramadhan</div>
+            <div id="sbUserRole" class="text-[10px] font-medium text-slate-500 truncate">IT Support</div>
+          </div>
+        </div>
+        <button type="button" onclick="window.logoutPortal()" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Keluar & Ganti Divisi">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ====================================================================== -->
+  <!-- MAIN WORKSPACE                                                         -->
+  <!-- ====================================================================== -->
+  <div class="flex-1 flex flex-col min-w-0">
+
+    <!-- TOP HEADER BAR -->
+    <header class="no-print sticky top-0 z-30 h-15 bg-white/95 backdrop-blur-md border-b border-slate-200/90 px-4 sm:px-8 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" onclick="window.toggleSidebar(true)" class="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+        <div class="flex items-center gap-2 text-xs truncate">
+          <span class="font-bold text-slate-400 hidden sm:inline">PT. KOLEGA GRUP INDONESIA</span>
+          <span class="text-slate-300 hidden sm:inline">/</span>
+          <span id="headerBreadcrumb" class="font-bold text-slate-900 truncate">Command Center</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono-code font-bold px-2.5 py-1 rounded-lg bg-[#154652]/10 text-[#154652]">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          <span>DIVISI IT</span>
+        </span>
+        <span id="headerDate" class="hidden md:inline text-xs font-medium text-slate-500 mr-1">-</span>
+        <button type="button" onclick="window.openNewItActivity()"
+          class="h-9 px-3.5 rounded-xl bg-[#154652] hover:bg-[#0E323B] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5 text-[#E5C687]"></i>
+          <span>Report IT Baru</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENT CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-7">
+
+      <!-- ================================================================== -->
+      <!-- VIEW 1: COMMAND CENTER (RINGKASAN EKSEKUTIF & AKTIVITAS TERBARU)   -->
+      <!-- ================================================================== -->
+      <div id="view-home" class="no-print space-y-7">
+
+        <!-- HERO WELCOME CARD -->
+        <section class="hero-banner rounded-2xl p-6 sm:p-8 text-white relative overflow-hidden shadow-sm border border-slate-800">
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="space-y-2.5 max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-white/10 border border-white/10 text-[11px] font-mono-code font-semibold text-[#E5C687]">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <span>IT OPERATIONS & INFRASTRUCTURE COMMAND CENTER</span>
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                Selamat datang kembali, <span id="welcomeName" class="text-[#E5C687]">Rahman</span>
+              </h1>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Kendali terpusat konfigurasi <strong>ESB POS & ERP</strong>, log dokumentasi pekerjaan teknis lapangan (Firebase RTDB), serta otorisasi akses pengguna lintas 14 entitas cabang.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button type="button" onclick="window.switchView('report')"
+                class="h-10 px-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-bold inline-flex items-center gap-2 transition">
+                <i data-lucide="clipboard-list" class="w-4 h-4 text-[#E5C687]"></i>
+                <span>Dokumentasi IT</span>
+              </button>
+              <button type="button" onclick="window.switchView('esb')"
+                class="h-10 px-4 rounded-xl bg-[#E5C687] hover:bg-[#d8b673] text-[#0C2229] text-xs font-extrabold inline-flex items-center gap-2 transition">
+                <i data-lucide="database" class="w-4 h-4"></i>
+                <span>Buka Master ESB</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4 KPI CARDS DENGAN WARNA AKSEN & IKON -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="dash-card p-5 flex items-start justify-between">
+            <div>
+              <span class="text-xs font-semibold text-slate-500">Total Kegiatan IT</span>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span id="kpi-total" class="text-3xl font-extrabold font-mono-code text-slate-900">0</span>
+                <span class="text-[11px] font-medium text-slate-400">log tercatat</span>
+              </div>
+              <span class="mt-2 inline-block text-[11px] font-medium text-slate-500">Arsip 2026 – 2027</span>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-[#154652]/10 text-[#154652] flex items-center justify-center shrink-0">
+              <i data-lucide="layers" class="w-5 h-5"></i>
+            </div>
+          </div>
+
+          <div class="dash-card p-5 flex items-start justify-between">
+            <div>
+              <span class="text-xs font-semibold text-slate-500">Tahun 2026</span>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span id="kpi-2026" class="text-3xl font-extrabold font-mono-code text-slate-900">0</span>
+                <span class="text-[11px] font-medium text-slate-400">kegiatan</span>
+              </div>
+              <span class="mt-2 inline-block text-[11px] font-medium text-indigo-600">Nov – Des 2026</span>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+              <i data-lucide="calendar-check" class="w-5 h-5"></i>
+            </div>
+          </div>
+
+          <div class="dash-card p-5 flex items-start justify-between">
+            <div>
+              <span class="text-xs font-semibold text-slate-500">Tahun 2027</span>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span id="kpi-2027" class="text-3xl font-extrabold font-mono-code text-emerald-700">0</span>
+                <span class="text-[11px] font-medium text-slate-400">kegiatan</span>
+              </div>
+              <span class="mt-2 inline-block text-[11px] font-medium text-emerald-600">Jan – Des 2027</span>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <i data-lucide="calendar-range" class="w-5 h-5"></i>
+            </div>
+          </div>
+
+          <div class="dash-card p-5 flex items-start justify-between">
+            <div>
+              <span class="text-xs font-semibold text-slate-500">Lampiran Foto Bukti</span>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span id="kpi-photos" class="text-3xl font-extrabold font-mono-code text-amber-600">0</span>
+                <span class="text-[11px] font-medium text-slate-400">foto RTDB</span>
+              </div>
+              <span class="mt-2 inline-block text-[11px] font-medium text-slate-500">Siap Cetak PDF A4</span>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+              <i data-lucide="camera" class="w-5 h-5"></i>
+            </div>
+          </div>
+        </section>
+
+        <!-- LIVE RADAR APPROVAL IN-MEMO (SIAP EKSEKUSI IT) -->
+        <section class="dash-card p-5 sm:p-6 bg-gradient-to-r from-white via-white to-amber-50/50 border-amber-200/70 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-start gap-4">
+            <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-300/60 text-amber-700 flex items-center justify-center shrink-0">
+              <i data-lucide="file-signature" class="w-5 h-5"></i>
+            </div>
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-sm font-extrabold text-slate-900">Antrean Approval In-Memo & Eksekusi ESB</h2>
+                <span id="homeReadyMemoPill" class="text-[11px] font-mono-code font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                  0 Siap Eksekusi IT
+                </span>
+                <span id="homePendingMemoPill" class="text-[11px] font-mono-code font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                  0 Menunggu Approval
+                </span>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Pantau progres persetujuan berjenjang tiap memo divisi Marketing & BD, lihat siapa yang belum approve, dan eksekusi memo yang sudah 100% disetujui ke sistem ESB POS.
+              </p>
+            </div>
+          </div>
+          <button type="button" onclick="window.switchView('memos')"
+            class="h-10 px-4 rounded-xl bg-slate-900 hover:bg-[#154652] text-white text-xs font-bold inline-flex items-center gap-2 shrink-0 transition">
+            <span>Buka Pratinjau Memo</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 text-[#E5C687]"></i>
+          </button>
+        </section>
+
+        <!-- 3 KARTU AKSES CEPAT MODUL UTAMA -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div onclick="window.switchView('esb')" class="module-card p-5 cursor-pointer flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div class="w-9 h-9 rounded-xl bg-teal-50 border border-teal-200/70 text-[#154652] flex items-center justify-center">
+                  <i data-lucide="database" class="w-4 h-4"></i>
+                </div>
+                <span class="text-[10px] font-mono-code font-bold text-slate-400">MODUL 01</span>
+              </div>
+              <h3 class="text-base font-extrabold text-slate-900">Master Data & ESB POS</h3>
+              <p class="text-xs text-slate-500 leading-relaxed">
+                Sinkronisasi Menu Satuan, Menu Package (Bundling), serta validasi kode program promosi sebelum rilis ke kasir outlet.
+              </p>
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[#154652]">
+              <span>Buka Workspace ESB</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </div>
+          </div>
+
+          <div onclick="window.switchView('report')" class="module-card p-5 cursor-pointer flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/70 text-emerald-700 flex items-center justify-center">
+                  <i data-lucide="wrench" class="w-4 h-4"></i>
+                </div>
+                <span class="text-[10px] font-mono-code font-bold text-slate-400">MODUL 02</span>
+              </div>
+              <h3 class="text-base font-extrabold text-slate-900">Report & Foto Pekerjaan IT</h3>
+              <p class="text-xs text-slate-500 leading-relaxed">
+                Log real-time Firebase RTDB (<code class="font-mono-code text-[11px] bg-slate-100 px-1 rounded">portal_report_it</code>) lengkap dengan upload multi-foto HP/Laptop & ekspor PDF A4.
+              </p>
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-emerald-700">
+              <span>Kelola Laporan & PDF</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </div>
+          </div>
+
+          <div onclick="window.switchView('users')" class="module-card p-5 cursor-pointer flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div class="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-200/70 text-indigo-700 flex items-center justify-center">
+                  <i data-lucide="users" class="w-4 h-4"></i>
+                </div>
+                <span class="text-[10px] font-mono-code font-bold text-slate-400">MODUL 03</span>
+              </div>
+              <h3 class="text-base font-extrabold text-slate-900">Manajemen Akses Akun</h3>
+              <p class="text-xs text-slate-500 leading-relaxed">
+                Pengaturan akun login karyawan internal divisi Marketing, BD, dan IT yang terhubung langsung dengan Google Sheets.
+              </p>
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-indigo-700">
+              <span>Atur Hak Akses</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </div>
+          </div>
+        </section>
+
+        <!-- SPLIT 2 KOLOM: AKTIVITAS IT TERBARU (LIVE RTDB) & DIREKTORI 14 CABANG -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+          <!-- KOLOM KIRI (5 KOLOM): LOG PEKERJAAN IT TERBARU -->
+          <div class="xl:col-span-5 dash-card overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-extrabold text-slate-900">Aktivitas IT Terbaru</h2>
+                <p class="text-[11px] text-slate-500">5 log terakhir tersinkronisasi dari Firebase</p>
+              </div>
+              <button type="button" onclick="window.switchView('report')" class="text-xs font-bold text-[#154652] hover:underline">
+                Lihat Semua →
+              </button>
+            </div>
+
+            <div id="recentActivitiesFeed" class="divide-y divide-slate-100">
+              <div class="p-6 text-center text-xs text-slate-400">Memuat log terbaru...</div>
+            </div>
+          </div>
+
+          <!-- KOLOM KANAN (7 KOLOM): DIREKTORI 14 ENTITAS & CABANG -->
+          <div class="xl:col-span-7 dash-card overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-sm font-extrabold text-slate-900">Direktori 14 Entitas & Cabang</h2>
+                <p class="text-[11px] text-slate-500">Klik cabang untuk langsung membuat report pekerjaan IT</p>
+              </div>
+
+              <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 self-start">
+                <button type="button" onclick="window.renderOutletsList('ALL')" id="reg-ALL" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-900 text-white">Semua</button>
+                <button type="button" onclick="window.renderOutletsList('BANDUNG')" id="reg-BANDUNG" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900">Bandung</button>
+                <button type="button" onclick="window.renderOutletsList('PRIANGAN')" id="reg-PRIANGAN" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900">Priangan</button>
+                <button type="button" onclick="window.renderOutletsList('JATIM')" id="reg-JATIM" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900">Jawa Timur</button>
+              </div>
+            </div>
+
+            <div id="outletsGrid" class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0"></div>
+          </div>
+
+        </section>
+
+      </div>
+
+      <!-- ================================================================== -->
+      <!-- VIEW 2: MASTER DATA ESB POS (EMBED APPS SCRIPT MODE IT)            -->
+      <!-- ================================================================== -->
+      <div id="view-esb" class="no-print hidden">
+        <div id="esbEmbedContainer" class="bg-white border border-zinc-200 rounded-lg overflow-hidden flex flex-col" style="height: calc(100vh - 115px); min-height: 650px;">
+
+          <div class="h-11 px-4 bg-zinc-50 border-b border-zinc-200 flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2 h-2 rounded-full bg-[#154652] shrink-0"></span>
+              <span class="text-xs font-semibold text-zinc-800 truncate">Master Data ESB POS (Workspace Divisi IT)</span>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="window.reloadEsbIframe()" class="h-7 px-2.5 rounded border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-700 inline-flex items-center gap-1.5">
+                <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                <span class="hidden sm:inline">Muat Ulang</span>
+              </button>
+
+
+
+              <button type="button" onclick="window.toggleEsbFullscreen()" class="h-7 px-2.5 rounded bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium inline-flex items-center gap-1.5">
+                <i data-lucide="maximize-2" class="w-3 h-3"></i>
+                <span id="fullscreenBtnLabel">Layar Penuh</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="esbEmptyState" class="flex-1 flex flex-col items-center justify-center p-8 text-center">
+            <div class="w-10 h-10 rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-600 flex items-center justify-center mb-3">
+              <i data-lucide="link-2" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-sm font-semibold text-zinc-900">URL Web App Apps Script Belum Terpasang</h3>
+            <p class="text-xs text-zinc-500 max-w-md mt-1 leading-relaxed">
+              Pasang URL deployment Google Apps Script (berakhiran <code class="font-mono-code bg-zinc-100 px-1 py-0.5 rounded text-zinc-800">/exec</code>) untuk memuat aplikasi Master ESB di sini.
+            </p>
+            <button type="button" onclick="window.openUrlConfigModal()" class="mt-4 h-8 px-4 rounded-md bg-[#154652] hover:bg-[#0F353E] text-white text-xs font-medium">
+              Pasang URL Apps Script
+            </button>
+          </div>
+
+          <iframe id="esbAppsScriptFrame" src="" class="hidden w-full flex-1 border-0 bg-white" allow="clipboard-read; clipboard-write"></iframe>
+        </div>
+      </div>
+
+      <!-- ================================================================== -->
+      <!-- VIEW 3: REPORT PEKERJAAN IT & DOKUMENTASI FOTO (FIREBASE RTDB)     -->
+      <!-- ================================================================== -->
+      <div id="view-report" class="hidden space-y-5">
+
+        <div class="no-print space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-lg font-semibold text-zinc-900">Dokumentasi & Report Pekerjaan IT</h1>
+              <p class="text-xs text-zinc-500 mt-0.5">Tersinkronisasi otomatis dengan Firebase Realtime Database (Laptop & HP).</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="window.syncMissingDefaultActivities(true)" class="h-8 px-3 rounded-md border border-zinc-300 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-700 inline-flex items-center gap-1.5" title="Lengkapi kegiatan Nov-Des bawaan yang belum masuk tanpa menghapus foto Anda">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                <span>Lengkapi Data Nov–Des</span>
+              </button>
+
+              <button type="button" onclick="window.exportBackupJson()" class="h-8 px-3 rounded-md border border-zinc-300 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-700 inline-flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Backup JSON</span>
+              </button>
+
+              <label class="cursor-pointer h-8 px-3 rounded-md border border-zinc-300 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-700 inline-flex items-center gap-1.5">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>Restore</span>
+                <input type="file" accept=".json" onchange="window.importBackupJson(event)" class="hidden">
+              </label>
+
+              <button type="button" onclick="window.downloadPdfDirect(this)" class="h-8 px-3.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium inline-flex items-center gap-1.5">
+                <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+                <span>Unduh PDF (A4)</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="border-b border-zinc-200 flex items-center justify-between overflow-x-auto">
+            <div class="flex items-center gap-1">
+              <button type="button" id="rtab-list" onclick="window.switchReportTab('list')" class="subtab-btn active whitespace-nowrap">
+                Daftar Kegiatan (<span id="tabListCount">0</span>)
+              </button>
+              <button type="button" id="rtab-form" onclick="window.switchReportTab('form')" class="subtab-btn whitespace-nowrap">
+                Form Input & Foto
+              </button>
+              <button type="button" id="rtab-meta" onclick="window.switchReportTab('meta')" class="subtab-btn whitespace-nowrap">
+                Kop & Pengesahan
+              </button>
+              <button type="button" id="rtab-preview" onclick="window.switchReportTab('preview')" class="subtab-btn whitespace-nowrap">
+                Pratinjau Dokumen A4
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-VIEW A: DAFTAR KEGIATAN -->
+        <div id="rview-list" class="no-print space-y-4">
+          <div class="bg-white border border-zinc-200 rounded-lg overflow-hidden">
+            <div class="p-3 border-b border-zinc-200 bg-zinc-50/70 flex flex-wrap items-center justify-between gap-3">
+              <div class="relative w-full sm:w-80">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="itSearchInput" onkeyup="window.renderAllViews()" placeholder="Cari lokasi, judul pekerjaan, atau PIC..."
+                  class="w-full h-8 text-xs border border-zinc-300 rounded-md pl-8 pr-3 bg-white">
+              </div>
+
+              <div class="flex items-center gap-2">
+                <select id="listMonthFilter" onchange="window.syncQuickPeriod(this.value)" class="h-8 text-xs border border-zinc-300 rounded-md px-2.5 bg-white font-medium text-zinc-700">
+                  <option value="ALL">Semua Periode (2026 – 2027)</option>
+                  <optgroup label="Tahun 2027 (Januari – Desember)">
+                    <option value="2027">Semua Bulan 2027</option>
+                    <option value="2027-01">Januari 2027</option>
+                    <option value="2027-02">Februari 2027</option>
+                    <option value="2027-03">Maret 2027</option>
+                    <option value="2027-04">April 2027</option>
+                    <option value="2027-05">Mei 2027</option>
+                    <option value="2027-06">Juni 2027</option>
+                    <option value="2027-07">Juli 2027</option>
+                    <option value="2027-08">Agustus 2027</option>
+                    <option value="2027-09">September 2027</option>
+                    <option value="2027-10">Oktober 2027</option>
+                    <option value="2027-11">November 2027</option>
+                    <option value="2027-12">Desember 2027</option>
+                  </optgroup>
+                  <optgroup label="Tahun 2026">
+                    <option value="2026">Semua Bulan 2026 (Nov – Des)</option>
+                    <option value="2026-11">November 2026</option>
+                    <option value="2026-12">Desember 2026</option>
+                  </optgroup>
+                </select>
+
+                <button type="button" onclick="window.openNewItActivity()" class="h-8 px-3 rounded-md bg-[#154652] hover:bg-[#0F353E] text-white text-xs font-medium inline-flex items-center gap-1.5">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  <span>Tambah Kegiatan</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="rtdbActivityList" class="divide-y divide-zinc-200"></div>
+          </div>
+        </div>
+
+        <!-- SUB-VIEW B: FORM INPUT KEGIATAN & UPLOAD FOTO -->
+        <div id="rview-form" class="no-print hidden">
+          <div class="bg-white border border-zinc-200 rounded-lg p-6 space-y-5">
+            <div class="flex items-center justify-between border-b border-zinc-200 pb-4">
+              <div>
+                <h2 id="formActivityHeading" class="text-sm font-semibold text-zinc-900">Input Kegiatan & Dokumentasi Pekerjaan IT</h2>
+                <p class="text-xs text-zinc-500 mt-0.5">Data dan lampiran foto langsung disimpan ke Firebase Realtime Database.</p>
+              </div>
+              <button type="button" id="btnCancelEdit" onclick="window.resetActivityForm()" class="hidden text-xs font-medium text-red-600 hover:underline">
+                Batal Edit
+              </button>
+            </div>
+
+            <form id="activityForm" onsubmit="window.handleSaveActivity(event)" class="space-y-4 text-xs">
+              <input type="hidden" id="editActivityId" value="">
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label class="block font-medium text-zinc-700 mb-1">Tanggal Kegiatan *</label>
+                  <input type="date" id="actDate" required class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+                </div>
+                <div>
+                  <label class="block font-medium text-zinc-700 mb-1">Lokasi / Outlet *</label>
+                  <input type="text" id="actLocation" list="outletSuggestions" required placeholder="Pilih atau ketik nama outlet..."
+                    class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+                  <datalist id="outletSuggestions"></datalist>
+                </div>
+                <div>
+                  <label class="block font-medium text-zinc-700 mb-1">Status Pekerjaan</label>
+                  <select id="actStatus" class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+                    <option value="Selesai">Selesai</option>
+                    <option value="On Progress">On Progress</option>
+                    <option value="Maintenance">Maintenance</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block font-medium text-zinc-700 mb-1">Judul Kegiatan / Pekerjaan IT *</label>
+                <input type="text" id="actTitle" required placeholder="Contoh: Setup Kasir ESB POS, Konfigurasi Router & CCTV"
+                  class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+              </div>
+
+              <div>
+                <label class="block font-medium text-zinc-700 mb-1">Uraian Detail Pekerjaan & Hasil *</label>
+                <textarea id="actDesc" rows="5" required placeholder="Tuliskan detail pengerjaan, perangkat yang ditangani, kendala yang diselesaikan, dan PIC terkait..."
+                  class="w-full border border-zinc-300 rounded-md p-3 bg-white leading-relaxed"></textarea>
+              </div>
+
+              <div class="bg-zinc-50 border border-dashed border-zinc-300 rounded-lg p-4 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <span class="font-semibold text-zinc-900 block">Lampiran Foto Dokumentasi</span>
+                    <span class="text-[11px] text-zinc-500">Pilih 1 atau beberapa foto sekaligus. Otomatis dikompresi agar cepat tersinkronisasi.</span>
+                  </div>
+                  <label class="self-start sm:self-auto cursor-pointer h-8 px-3.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-white font-medium inline-flex items-center gap-1.5">
+                    <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+                    <span>Pilih Foto</span>
+                    <input type="file" id="actPhotosInput" accept="image/*" multiple onchange="window.handlePhotoFiles(event)" class="hidden">
+                  </label>
+                </div>
+
+                <div id="draftPhotosContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+              </div>
+
+              <div class="flex items-center justify-end gap-2 pt-3 border-t border-zinc-200">
+                <button type="button" onclick="window.switchReportTab('list')" class="h-8 px-3.5 rounded-md border border-zinc-300 bg-white text-zinc-700 font-medium hover:bg-zinc-50">
+                  Batal
+                </button>
+                <button type="submit" id="btnSubmitActivity" class="h-8 px-4 rounded-md bg-[#154652] hover:bg-[#0F353E] text-white font-medium">
+                  Simpan ke Cloud
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- SUB-VIEW C: FORM KOP & PENGESAHAN -->
+        <div id="rview-meta" class="no-print hidden">
+          <div class="bg-white border border-zinc-200 rounded-lg p-6 space-y-5 text-xs">
+            <div class="border-b border-zinc-200 pb-4 flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-semibold text-zinc-900">Pengaturan Kop & Pengesahan Laporan PDF</h2>
+                <p class="text-zinc-500 mt-0.5">Perubahan kop otomatis tersinkronisasi ke Realtime Database.</p>
+              </div>
+              <button type="button" onclick="window.syncMissingDefaultActivities(true)" class="h-8 px-3 rounded-md border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-700 font-medium">
+                Lengkapi Data Nov–Des
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="md:col-span-2">
+                <label class="block font-medium text-zinc-700 mb-1">Judul Dokumen Laporan</label>
+                <input type="text" id="metaTitle" oninput="window.saveAndRender()" class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+              </div>
+              <div>
+                <label class="block font-medium text-zinc-700 mb-1">Nama Perusahaan / Entitas</label>
+                <input type="text" id="metaCompany" oninput="window.saveAndRender()" class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+              </div>
+              <div>
+                <label class="block font-medium text-zinc-700 mb-1">Periode Laporan</label>
+                <select id="periodFilter" onchange="window.saveAndRender()" class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white font-medium">
+                  <option value="ALL">Semua Periode (2026 – 2027)</option>
+                  <optgroup label="Tahun 2027 (Januari – Desember)">
+                    <option value="2027">Semua Bulan 2027</option>
+                    <option value="2027-01">Januari 2027</option>
+                    <option value="2027-02">Februari 2027</option>
+                    <option value="2027-03">Maret 2027</option>
+                    <option value="2027-04">April 2027</option>
+                    <option value="2027-05">Mei 2027</option>
+                    <option value="2027-06">Juni 2027</option>
+                    <option value="2027-07">Juli 2027</option>
+                    <option value="2027-08">Agustus 2027</option>
+                    <option value="2027-09">September 2027</option>
+                    <option value="2027-10">Oktober 2027</option>
+                    <option value="2027-11">November 2027</option>
+                    <option value="2027-12">Desember 2027</option>
+                  </optgroup>
+                  <optgroup label="Tahun 2026">
+                    <option value="2026">Semua Bulan 2026 (Nov – Des)</option>
+                    <option value="2026-11">November 2026</option>
+                    <option value="2026-12">Desember 2026</option>
+                  </optgroup>
+                </select>
+              </div>
+              <div>
+                <label class="block font-medium text-zinc-700 mb-1">Nama Penyusun (PIC)</label>
+                <input type="text" id="metaAuthor" oninput="window.saveAndRender()" class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+              </div>
+              <div>
+                <label class="block font-medium text-zinc-700 mb-1">Jabatan / Divisi</label>
+                <input type="text" id="metaRole" oninput="window.saveAndRender()" class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+              </div>
+              <div>
+                <label class="block font-medium text-zinc-700 mb-1">Kota & Tanggal Tanda Tangan</label>
+                <input type="text" id="metaSignDate" oninput="window.saveAndRender()" class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+              </div>
+              <div>
+                <label class="block font-medium text-zinc-700 mb-1">Nama Atasan / Mengetahui</label>
+                <input type="text" id="metaSupervisor" oninput="window.saveAndRender()" class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+              </div>
+            </div>
+
+            <div class="flex justify-end pt-3 border-t border-zinc-200">
+              <button type="button" onclick="window.switchReportTab('preview')" class="h-8 px-4 rounded-md bg-[#154652] hover:bg-[#0F353E] text-white font-medium">
+                Lihat Pratinjau PDF
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-VIEW D: PRATINJAU DOKUMEN A4 & EXPORT PDF -->
+        <div id="rview-preview" class="hidden space-y-4">
+          <div class="no-print bg-white border border-zinc-200 rounded-lg p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-medium text-zinc-600">Periode Cetak:</span>
+              <select id="previewPeriodQuick" onchange="window.syncQuickPeriod(this.value)" class="h-8 text-xs border border-zinc-300 rounded-md px-2.5 bg-white font-medium">
+                  <option value="ALL">Semua Periode (2026 – 2027)</option>
+                  <optgroup label="Tahun 2027 (Januari – Desember)">
+                    <option value="2027">Semua Bulan 2027</option>
+                    <option value="2027-01">Januari 2027</option>
+                    <option value="2027-02">Februari 2027</option>
+                    <option value="2027-03">Maret 2027</option>
+                    <option value="2027-04">April 2027</option>
+                    <option value="2027-05">Mei 2027</option>
+                    <option value="2027-06">Juni 2027</option>
+                    <option value="2027-07">Juli 2027</option>
+                    <option value="2027-08">Agustus 2027</option>
+                    <option value="2027-09">September 2027</option>
+                    <option value="2027-10">Oktober 2027</option>
+                    <option value="2027-11">November 2027</option>
+                    <option value="2027-12">Desember 2027</option>
+                  </optgroup>
+                  <optgroup label="Tahun 2026">
+                    <option value="2026">Semua Bulan 2026 (Nov – Des)</option>
+                    <option value="2026-11">November 2026</option>
+                    <option value="2026-12">Desember 2026</option>
+                  </optgroup>
+              </select>
+            </div>
+
+            <button type="button" onclick="window.downloadPdfDirect(this)" class="h-8 px-4 rounded-md bg-[#154652] hover:bg-[#0F353E] text-white text-xs font-medium inline-flex items-center gap-1.5">
+              <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+              <span>Unduh File PDF (A4)</span>
+            </button>
+          </div>
+
+          <div id="reportSheet" class="bg-white rounded-lg border border-zinc-200 p-6 sm:p-10 space-y-6">
+            <div class="border-b-2 border-[#154652] pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-start gap-4">
+                <img src="kgi@3x.png" alt="Collega Group" class="h-14 w-auto object-contain shrink-0" onerror="this.style.display='none'">
+                <div>
+                <span class="inline-block text-[10px] font-bold uppercase tracking-[0.18em] text-[#8C6D3F] mb-1" id="viewCompany">
+                  PT. KOLEGA GRUP INDONESIA &amp; PT. GULAPADI NUSANTARA UTAMA
+                </span>
+                <h2 class="text-xl sm:text-2xl font-bold text-zinc-900 leading-snug" id="viewTitle">
+                  LAPORAN DOKUMENTASI KEGIATAN PEKERJAAN IT
+                </h2>
+                <p class="text-xs font-medium text-zinc-600 mt-1">
+                  Periode: <span id="viewPeriodLabel" class="text-[#154652] font-semibold">Semua Periode (2026 – 2027)</span>
+                </p>
+                </div>
+              </div>
+
+              <div class="bg-zinc-50 border border-zinc-200 rounded-lg px-4 py-2.5 text-xs shrink-0 space-y-0.5">
+                <div><span class="text-zinc-500">Penyusun:</span> <strong id="viewAuthor" class="text-zinc-900">-</strong></div>
+                <div><span class="text-zinc-500">Divisi:</span> <strong id="viewRole" class="text-zinc-900">-</strong></div>
+                <div><span class="text-zinc-500">Total Kegiatan:</span> <strong id="viewTotalCount" class="text-[#154652]">0 Kegiatan</strong></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 text-center break-inside-avoid">
+              <div class="bg-zinc-50 border border-zinc-200 rounded-lg p-3">
+                <span class="text-[10px] font-semibold uppercase text-zinc-500 block">Kegiatan Periode Ini</span>
+                <strong id="statTotal" class="text-lg font-bold text-zinc-900">0</strong>
+              </div>
+              <div class="bg-zinc-50 border border-zinc-200 rounded-lg p-3">
+                <span class="text-[10px] font-semibold uppercase text-zinc-500 block">Arsip Tahun 2026</span>
+                <strong id="stat2026" class="text-lg font-bold text-[#154652]">0</strong>
+              </div>
+              <div class="bg-zinc-50 border border-zinc-200 rounded-lg p-3">
+                <span class="text-[10px] font-semibold uppercase text-zinc-500 block">Arsip Tahun 2027</span>
+                <strong id="stat2027" class="text-lg font-bold text-emerald-700">0</strong>
+              </div>
+            </div>
+
+            <div id="activitiesReportList" class="space-y-5"></div>
+
+            <div class="pt-8 mt-8 border-t border-zinc-200 break-inside-avoid">
+              <div class="grid grid-cols-2 gap-8 text-xs text-center">
+                <div class="space-y-16">
+                  <div>
+                    <p class="text-zinc-500" id="viewSignDate">Bandung, 7 Desember 2026</p>
+                    <p class="font-semibold text-zinc-800 mt-0.5">Dibuat oleh,</p>
+                  </div>
+                  <div>
+                    <p class="font-bold text-zinc-900 underline" id="viewSignAuthor">Rahman Ramadhan</p>
+                    <p class="text-zinc-500 text-[11px]" id="viewSignRole">IT Support Specialist</p>
+                  </div>
+                </div>
+
+                <div class="space-y-16">
+                  <div>
+                    <p class="text-zinc-500">&nbsp;</p>
+                    <p class="font-semibold text-zinc-800 mt-0.5">Mengetahui / Menyetujui,</p>
+                  </div>
+                  <div>
+                    <p class="font-bold text-zinc-900 underline" id="viewSignSupervisor">Management / General Manager</p>
+                    <p class="text-zinc-500 text-[11px]">PT. Kolega Grup Indonesia</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================================================================== -->
+      <!-- VIEW: APPROVAL & PRATINJAU IN-MEMO (ANTREAN EKSEKUSI IT)           -->
+      <!-- ================================================================== -->
+      <div id="view-memos" class="no-print hidden space-y-6">
+
+        <!-- TOP HEADER & ACTION BAR -->
+        <div class="dash-card p-6 bg-gradient-to-br from-[#0C2229] via-[#123640] to-[#154652] text-white border-0 relative overflow-hidden">
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div class="space-y-1.5 max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-white/10 text-[11px] font-mono-code font-semibold text-[#E5C687]">
+                <i data-lucide="git-pull-request" class="w-3.5 h-3.5"></i>
+                <span>IN-MEMO APPROVAL TRACKER & IT EXECUTION QUEUE</span>
+              </div>
+              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+                Pratinjau Pengajuan Memo & Status Approval
+              </h1>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Lacak alur persetujuan lintas manajemen secara transparan. Memo yang telah disetujui penuh otomatis masuk ke status <strong class="text-emerald-300">Siap Eksekusi IT</strong> untuk dikonfigurasi ke ESB POS.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button type="button" onclick="window.syncMemosFromAppsScript(true)"
+                class="h-10 px-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-bold inline-flex items-center gap-2 transition">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-[#E5C687]"></i>
+                <span>Sinkronisasi Sheet</span>
+              </button>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 SUMMARY PILLS / KPI CARDS -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <button type="button" onclick="window.setMemoFilter('ALL')" id="memoFilterCard-ALL"
+            class="dash-card p-4 text-left transition hover:border-slate-300 ring-2 ring-[#154652]">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Total Memo Masuk</span>
+              <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
+                <i data-lucide="files" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <div id="memoStatAll" class="mt-2 text-2xl font-extrabold font-mono-code text-slate-900">0</div>
+            <span class="text-[11px] text-slate-400">Semua pengajuan divisi</span>
+          </button>
+
+          <button type="button" onclick="window.setMemoFilter('PENDING')" id="memoFilterCard-PENDING"
+            class="dash-card p-4 text-left transition hover:border-amber-300">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Menunggu Approval</span>
+              <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                <i data-lucide="clock" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <div id="memoStatPending" class="mt-2 text-2xl font-extrabold font-mono-code text-amber-600">0</div>
+            <span class="text-[11px] text-amber-700/80">Masih ada approver tertunda</span>
+          </button>
+
+          <button type="button" onclick="window.setMemoFilter('READY_IT')" id="memoFilterCard-READY_IT"
+            class="dash-card p-4 text-left transition hover:border-emerald-300">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Siap Eksekusi IT</span>
+              <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="zap" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <div id="memoStatReady" class="mt-2 text-2xl font-extrabold font-mono-code text-emerald-600">0</div>
+            <span class="text-[11px] text-emerald-700/80">100% Approved • Antrean ESB</span>
+          </button>
+
+          <button type="button" onclick="window.setMemoFilter('EXECUTED')" id="memoFilterCard-EXECUTED"
+            class="dash-card p-4 text-left transition hover:border-teal-300">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Selesai Dieksekusi</span>
+              <span class="w-8 h-8 rounded-lg bg-[#154652]/10 text-[#154652] flex items-center justify-center">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <div id="memoStatExecuted" class="mt-2 text-2xl font-extrabold font-mono-code text-[#154652]">0</div>
+            <span class="text-[11px] text-slate-500">Sudah rilis di ESB POS</span>
+          </button>
+        </div>
+
+        <!-- SEARCH & FILTER BAR -->
+        <div class="dash-card p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="relative flex-1 max-w-md">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="memoSearchInput" oninput="window.renderMemosView()"
+              placeholder="Cari nomor memo, judul promo/outlet, pengaju, atau nama approver..."
+              class="w-full h-9 text-xs border border-slate-200 rounded-xl pl-9 pr-3 bg-slate-50/60 focus:bg-white">
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="window.setMemoFilter('ALL')" id="memoPill-ALL"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition">Semua</button>
+            <button type="button" onclick="window.setMemoFilter('PENDING')" id="memoPill-PENDING"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Menunggu Approval</button>
+            <button type="button" onclick="window.setMemoFilter('READY_IT')" id="memoPill-READY_IT"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Siap Eksekusi IT</button>
+            <button type="button" onclick="window.setMemoFilter('EXECUTED')" id="memoPill-EXECUTED"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Selesai IT</button>
+          </div>
+        </div>
+
+        <!-- SPLIT MASTER-DETAIL WORKSPACE: LIST MEMO (KIRI) & PRATINJAU + APPROVAL TIMELINE (KANAN) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+          <!-- LEFT: DAFTAR MEMO (5 KOLOM) -->
+          <div id="memoCardsList" class="xl:col-span-5 space-y-3">
+            <div class="dash-card p-8 text-center text-xs text-slate-400">Memuat daftar In-Memo...</div>
+          </div>
+
+          <!-- RIGHT: PRATINJAU DOKUMEN MEMO & TAHAPAN APPROVAL (7 KOLOM) -->
+          <div id="memoDetailPanel" class="xl:col-span-7 xl:sticky xl:top-20 dash-card overflow-hidden">
+            <div class="p-10 text-center text-xs text-slate-400">Pilih salah satu memo di sebelah kiri untuk melihat detail pratinjau dan alur approval.</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ================================================================== -->
+      <!-- VIEW 4: MANAJEMEN AKUN PENGGUNA (GOOGLE SHEETS)                    -->
+      <!-- ================================================================== -->
+      <div id="view-users" class="no-print hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-200">
+          <div>
+            <h1 class="text-lg font-semibold text-zinc-900">Manajemen Akses Akun</h1>
+            <p class="text-xs text-zinc-500 mt-0.5">Daftar akun login internal yang tersimpan pada Google Sheets tab <code class="font-mono-code bg-zinc-100 px-1 rounded">Users</code>.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="window.loadUsersFromServer()" class="h-8 px-3 rounded-md border border-zinc-300 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-700 inline-flex items-center gap-1.5">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>Muat Ulang</span>
+            </button>
+            <button type="button" onclick="window.openUserModal()" class="h-8 px-3.5 rounded-md bg-[#154652] hover:bg-[#0F353E] text-white text-xs font-medium inline-flex items-center gap-1.5">
+              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+              <span>Tambah Akun</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white border border-zinc-200 rounded-lg overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-zinc-200 bg-zinc-50/50 text-zinc-500 font-medium">
+                  <th class="py-2.5 px-4">Nama Lengkap</th>
+                  <th class="py-2.5 px-4">Username</th>
+                  <th class="py-2.5 px-4">Email</th>
+                  <th class="py-2.5 px-4">Jabatan / Role</th>
+                  <th class="py-2.5 px-4">Status</th>
+                  <th class="py-2.5 px-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody" class="divide-y divide-zinc-200 bg-white">
+                <tr><td colspan="6" class="py-8 text-center text-zinc-400">Pasang URL Apps Script untuk memuat daftar akun.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 1: KONFIGURASI URL APPS SCRIPT                                   -->
+  <!-- ====================================================================== -->
+  <div id="urlConfigModal" class="no-print hidden fixed inset-0 z-50 bg-zinc-950/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-lg border border-zinc-200 shadow-lg w-full max-w-md overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-zinc-200 flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-zinc-900">URL Web App Google Apps Script</h3>
+        <button type="button" onclick="window.closeUrlConfigModal()" class="text-zinc-400 hover:text-zinc-700">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form onsubmit="window.saveAppsScriptUrl(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-zinc-700 mb-1.5">URL Deployment (/exec)</label>
+          <input type="url" id="appsScriptUrlInput" required placeholder="Masukkan kode endpoint sistem..."
+            class="w-full h-9 text-xs font-mono-code border border-zinc-300 rounded-md px-3 bg-white">
+          <p class="text-[11px] text-zinc-500 mt-2 leading-relaxed">
+            Digunakan untuk memuat Master Data ESB sekaligus menyinkronkan data <strong>Akses Akun</strong> ke Google Sheets.
+          </p>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="window.closeUrlConfigModal()" class="h-8 px-3.5 rounded-md border border-zinc-300 text-xs font-medium text-zinc-700 hover:bg-zinc-50">Batal</button>
+          <button type="submit" class="h-8 px-3.5 rounded-md bg-[#154652] hover:bg-[#0F353E] text-white text-xs font-medium">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL: TAMBAH / SIMULASI IN-MEMO BARU                                  -->
+  <!-- ====================================================================== -->
+  <div id="newMemoModal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xl overflow-hidden">
+      <div class="px-6 py-4 bg-[#0C2229] text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold tracking-tight">Tambah / Catat Pengajuan In-Memo</h3>
+          <p class="text-[11px] text-slate-300">Tersinkronisasi langsung ke Firebase RTDB untuk pantauan approval & eksekusi IT.</p>
+        </div>
+        <button type="button" onclick="window.closeNewMemoModal()" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form onsubmit="window.handleSaveNewMemo(event)" class="p-6 space-y-4 text-xs max-h-[82vh] overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Nomor In-Memo *</label>
+            <input type="text" id="newMemoNumber" required placeholder="Contoh: IM/MKT/2026/12/019"
+              class="w-full h-9 font-mono-code border border-slate-300 rounded-xl px-3 bg-white">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Divisi & Nama Pengaju *</label>
+            <input type="text" id="newMemoRequester" required placeholder="Contoh: Nabila Ghasani (Marketing)"
+              class="w-full h-9 border border-slate-300 rounded-xl px-3 bg-white">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Kategori Pengajuan *</label>
+            <select id="newMemoCategory" class="w-full h-9 border border-slate-300 rounded-xl px-3 bg-white font-semibold">
+              <option value="Promo & Voucher ESB">Promo & Voucher ESB</option>
+              <option value="Menu Baru / Bundling">Menu Baru / Bundling</option>
+              <option value="Pre-Opening Outlet Baru">Pre-Opening Outlet Baru</option>
+              <option value="Big Order / B2B Corporate">Big Order / B2B Corporate</option>
+              <option value="Perubahan Harga / Pajak">Perubahan Harga / Pajak</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Target Outlet Berlaku *</label>
+            <input type="text" id="newMemoOutlet" list="outletSuggestions" required placeholder="Pilih atau ketik cabang..."
+              class="w-full h-9 border border-slate-300 rounded-xl px-3 bg-white">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Perihal / Judul Memo *</label>
+          <input type="text" id="newMemoTitle" required placeholder="Contoh: Aktivasi Promo Paket Bundling Akhir Tahun"
+            class="w-full h-9 border border-slate-300 rounded-xl px-3 bg-white">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Tanggal Efektif Tayang *</label>
+            <input type="date" id="newMemoEffectiveDate" required
+              class="w-full h-9 border border-slate-300 rounded-xl px-3 bg-white">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Rincian Item / Harga / Mekanisme *</label>
+            <input type="text" id="newMemoSummary" required placeholder="Contoh: Diskon 20% max 25rb • Kode: GULAPADI20"
+              class="w-full h-9 border border-slate-300 rounded-xl px-3 bg-white">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Detail Instruksi Konfigurasi ESB</label>
+          <textarea id="newMemoDetails" rows="3" placeholder="Tuliskan detail item menu, harga jual, kategori POS, atau catatan khusus untuk tim IT..."
+            class="w-full border border-slate-300 rounded-xl p-3 bg-white leading-relaxed"></textarea>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-800">Daftar Pihak Approver (Berurutan)</span>
+            <span class="text-[11px] text-slate-500">Pisahkan dengan koma</span>
+          </div>
+          <input type="text" id="newMemoApprovers" required
+            value="Nisa Dzakiyah (SPV Marketing), Aldila (Finance & Accounting), General Manager"
+            class="w-full h-9 border border-slate-300 rounded-xl px-3 bg-white text-xs">
+          <p class="text-[11px] text-slate-500">
+            Format: <code class="font-mono-code bg-white px-1 rounded border">Nama (Jabatan), Nama 2 (Jabatan)</code>. Setelah semua approve, status otomatis menjadi <strong>Siap Eksekusi IT</strong>.
+          </p>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="window.closeNewMemoModal()" class="h-9 px-4 rounded-xl border border-slate-300 font-semibold text-slate-700 hover:bg-slate-50">Batal</button>
+          <button type="submit" class="h-9 px-5 rounded-xl bg-[#154652] hover:bg-[#0E323B] text-white font-bold">Simpan Memo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 2: TAMBAH / EDIT AKUN USER                                       -->
+  <!-- ====================================================================== -->
+  <div id="userAccountModal" class="no-print hidden fixed inset-0 z-50 bg-zinc-950/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-lg border border-zinc-200 shadow-lg w-full max-w-md overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-zinc-200 flex items-center justify-between">
+        <h3 id="userModalTitle" class="text-sm font-semibold text-zinc-900">Tambah Akun</h3>
+        <button type="button" onclick="window.closeUserModal()" class="text-zinc-400 hover:text-zinc-700">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form onsubmit="window.saveUserAccountForm(event)" class="p-5 space-y-3.5 text-xs">
+        <input type="hidden" id="userEditRowIndex">
+        <div>
+          <label class="block font-medium text-zinc-700 mb-1">Nama Lengkap</label>
+          <input type="text" id="userFullName" required placeholder="Nama lengkap karyawan" class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-medium text-zinc-700 mb-1">Username</label>
+            <input type="text" id="userUsername" required placeholder="username" class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+          </div>
+          <div>
+            <label class="block font-medium text-zinc-700 mb-1">Kata Sandi</label>
+            <input type="text" id="userPassword" required placeholder="password" class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+          </div>
+        </div>
+        <div>
+          <label class="block font-medium text-zinc-700 mb-1">Email Kantor</label>
+          <input type="email" id="userEmail" required placeholder="nama@kolegagrup.com" class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-medium text-zinc-700 mb-1">Jabatan / Role</label>
+            <input type="text" id="userRole" required placeholder="IT / Marketing / BD" class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+          </div>
+          <div>
+            <label class="block font-medium text-zinc-700 mb-1">Status</label>
+            <select id="userStatus" class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+              <option value="AKTIF">AKTIF</option>
+              <option value="NONAKTIF">NONAKTIF</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-zinc-100">
+          <button type="button" onclick="window.closeUserModal()" class="h-8 px-3.5 rounded-md border border-zinc-300 font-medium text-zinc-700 hover:bg-zinc-50">Batal</button>
+          <button type="submit" id="btnSaveUser" class="h-8 px-3.5 rounded-md bg-[#154652] hover:bg-[#0F353E] text-white font-medium">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getDatabase, ref, set, remove, onValue, update
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+    // =========================================================================
+    // 1. KONFIGURASI FIREBASE REALTIME DATABASE
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyBnztHrxEMAAp-KxAHd-Tdb3SQ6p191tW8",
+      authDomain: "portal-report-f6ae9.firebaseapp.com",
+      databaseURL: "https://portal-report-f6ae9-default-rtdb.firebaseio.com",
+      projectId: "portal-report-f6ae9",
+      storageBucket: "portal-report-f6ae9.firebasestorage.app",
+      messagingSenderId: "141526538933",
+      appId: "1:141526538933:web:305fd584e9cc98895cbcfc",
+      measurementId: "G-SBYRV8HMJR"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const rtdb = getDatabase(app);
+    const REF_ACTIVITIES = ref(rtdb, 'portal_report_it/activities');
+    const REF_META = ref(rtdb, 'portal_report_it/meta');
+    const REF_MEMOS = ref(rtdb, 'portal_in_memos');
+
+    const DUMMY_MEMO_IDS = [
+      'MEMO-20261214-01',
+      'MEMO-20261214-02',
+      'MEMO-20261214-03',
+      'MEMO-20261210-04'
+    ];
+
+    let memoList = [];
+    let currentMemoFilter = 'ALL';
+    let selectedMemoId = null;
+    let hasSeededMemosOnce = false;
+
+    // =========================================================================
+    // 2. DATA LENGKAP KEGIATAN IT (NOVEMBER – DESEMBER 2026)
+    // =========================================================================
+    const DEFAULT_MAPPED_ACTIVITIES = [
+      {
+        id: 'ACT-20261101-01',
+        date: '2026-11-01',
+        location: 'Warung Makan Gulapadi Surabaya',
+        title: 'Koordinasi Awal Aktivasi ESB Order & Konfirmasi Pemisahan Database (Compcode)',
+        status: 'Selesai',
+        desc: '• Melakukan koordinasi teknis bersama tim ESB Order terkait persiapan aktivasi layanan ESB Order (QR Table Ordering) untuk outlet Warung Makan Gulapadi Surabaya.\n• Memastikan pemisahan database (compcode) per masing-masing entitas PT agar pencatatan transaksi POS dan akuntansi tidak tercampur.\n• Status Akhir: Konfigurasi compcode terpisah disetujui dan siap masuk tahap registrasi outlet.\n\nPIC Terkait: Ekim (ESB Order)',
+        photos: []
+      },
+      {
+        id: 'ACT-20261102-02',
+        date: '2026-11-02',
+        location: 'PT Gulapadi Jatim Satu, PT Gulamanis Jatim & PT Gulamanis Surabaya',
+        title: 'Pemberian Akses Akun Admin ESB POS Surabaya & Pemetaan Entitas PT Faktur Produksi',
+        status: 'Selesai',
+        desc: '• Menyerahkan kredensial akun admin backoffice ESB POS wilayah Surabaya (gpjsposadmin, gmjtposadmin, gmsbposadmin) kepada tim Finance/Admin.\n• Melakukan pendampingan penyesuaian pemetaan entitas PT pada faktur/invoice produksi donat antara PT Gulamanis Surabaya & PT Gulamanis Jatim.\n• Status Akhir: Akses backoffice aktif dan alur penagihan antar-entitas berjalan sesuai struktur PT.\n\nPIC Terkait: Aldila - KGI, Hanifah (Admin Produksi Donat)',
+        photos: []
+      },
+      {
+        id: 'ACT-20261104-03',
+        date: '2026-11-04',
+        location: 'Collega Coffee & Gulapadi Bandung',
+        title: 'Koordinasi Instalasi Jaringan Biznet & Verifikasi 8 Titik Access Point Wi-Fi',
+        status: 'Selesai',
+        desc: '• Melakukan follow up kunjungan teknisi Biznet untuk pemasangan infrastruktur internet utama & backup.\n• Melakukan verifikasi 8 titik distribusi Access Point Wi-Fi mencakup area Ballroom atas, Pabrik Donat, Ruang Server, Ruang Chef Kitchen, Office, dan Collega Coffee (CCC).\n• Status Akhir: Seluruh titik jaringan terpetakan dan siap melayani operasional kasir, KDS, dan tamu.\n\nPIC Terkait: A Akbil (SPV CCC)',
+        photos: []
+      },
+      {
+        id: 'ACT-20261105-04',
+        date: '2026-11-05',
+        location: 'Toko Donat Gulapadi Summarecon & Gulapadi Surabaya',
+        title: 'Konfigurasi Pajak PB1/PPN POS, Instalasi Ulang POSLite & Verifikasi Memo Pra-Opening',
+        status: 'Selesai',
+        desc: '• Melakukan pengecekan dan pengaturan perhitungan pajak PB1/PPN pada struk bill Toko Donat Summarecon.\n• Memandu instalasi ulang aplikasi ESB POSLite menggunakan QR konfigurasi terbaru agar sinkronisasi database berjalan normal.\n• Memverifikasi kesiapan tombol promo Aktivasi Pra Opening Gulapadi Surabaya sesuai Internal Memo.\n\nPIC Terkait: Aldila - KGI, Nure PR, Keeen\nDokumen Terkait: IN MEMO - Aktivasi Pra Opening Gulapadi Surabaya.pdf',
+        photos: []
+      },
+      {
+        id: 'ACT-20261106-05',
+        date: '2026-11-06',
+        location: 'Toko Donat Summarecon, Surabaya & CCC',
+        title: 'Setup Printer Bluetooth Kasir, Aktivasi Debit Mandiri, Sinkronisasi PB1 & Log Blackout Biznet',
+        status: 'Selesai',
+        desc: '• Menangani pairing printer thermal Bluetooth kasir dan penghapusan routing checker berlebih di Toko Donat Summarecon.\n• Mengaktifkan metode pembayaran Debit Mandiri serta menyelesaikan pending bill melalui sinkronisasi ulang data pajak PB1.\n• Membuat tombol promo diskon khusus pesanan manajemen di Surabaya dan mencatat log blackout jaringan Biznet untuk klaim kompensasi SLA.\n\nPIC Terkait: Keeen, Raa (Kasir Donat Surabaya), A Akbil (SPV CCC), Pa Fathin OM',
+        photos: []
+      },
+      {
+        id: 'ACT-20261108-06',
+        date: '2026-11-08',
+        location: 'Toko Donat Summarecon & Gulapadi Surabaya',
+        title: 'Sinkronisasi Metode Pembayaran, Perapihan Format Struk & Penyesuaian Nama Menu POS',
+        status: 'Selesai',
+        desc: '• Memastikan tombol pembayaran Debit Mandiri aktif dan muncul di layar kasir setelah sinkronisasi data POS.\n• Merapikan tata letak/format cetakan struk kasir dan struk customer di outlet Summarecon.\n• Mengonfirmasi standardisasi penamaan item menu Bakwan Sayur (Bala-bala) dan Bakwan Pontianak untuk outlet Gulapadi Surabaya.\n\nPIC Terkait: A Akbil (SPV CCC), Keeen, Nure PR, Pa Fathin OM',
+        photos: []
+      },
+      {
+        id: 'ACT-20261111-07',
+        date: '2026-11-11',
+        location: 'Toko Donat Surabaya & Gulapadi Bandung',
+        title: 'Aktivasi Visit Purpose Marketing Voucher Free Donat & Perencanaan ESB Order Bandung',
+        status: 'Selesai',
+        desc: '• Mengaktifkan dan memverifikasi visit purpose Marketing di ESB POS untuk pencatatan klaim voucher Free Donat 2 pcs di Toko Donat Surabaya.\n• Berkoordinasi dengan tim ESB terkait jadwal implementasi sistem ESB Order cabang Bandung pasca-penyelesaian mapping ERP.\n\nPIC Terkait: Raa (Kasir Donat Surabaya), Ekim (ESB Order)',
+        photos: []
+      },
+      {
+        id: 'ACT-20261114-08',
+        date: '2026-11-14',
+        location: 'Gulapadi Bandung',
+        title: 'Identifikasi Kendala Koneksi Wi-Fi Perangkat CCTV Gulapadi Bandung',
+        status: 'Selesai',
+        desc: '• Menganalisis laporan perangkat CCTV EZVIZ Gulapadi Bandung yang berstatus offline pada aplikasi pemantauan.\n• Mengidentifikasi bahwa SSID jaringan Wi-Fi khusus segmen CCTV belum aktif/terbroadcast sehingga dijadwalkan konfigurasi ulang Access Point di lokasi.\n\nPIC Terkait: A Akbil (SPV CCC)',
+        photos: []
+      },
+      {
+        id: 'ACT-20261117-09',
+        date: '2026-11-17',
+        location: 'Pabrik Donat Surabaya, Tasikmalaya & CCC',
+        title: 'Audit Sales Menu Recapitulation Report, Remote Support AnyDesk & Template ShopeeFood',
+        status: 'Selesai',
+        desc: '• Melakukan penarikan dan audit Sales Menu Recapitulation Report (akun GMSBPOSADMIN) untuk rekonsiliasi data produksi donat Surabaya.\n• Melakukan remote support PC operasional CCC via AnyDesk untuk perbaikan aplikasi kasir/backoffice.\n• Menyesuaikan template harga menu ShopeeFood cabang Tasikmalaya serta koordinasi alur pengiriman Internal Memo di grup komersial.\n\nPIC Terkait: Hanifah (Admin Produksi), A Akbil (SPV CCC), Alifah Hasna, Nure PR',
+        photos: []
+      },
+      {
+        id: 'ACT-20261119-10',
+        date: '2026-11-19',
+        location: 'Toko Donat UMB, Tasikmalaya, Garut & All Outlet',
+        title: 'Setup Promo Opening UMB, Menu Paket Rombongan, Mapping Kemasan & Inisiasi ESO Garut',
+        status: 'Selesai',
+        desc: '• Menyiapkan button promo Opening Toko Donat Gulapadi UMB dan mengecek ketersediaan Menu Paket Rombongan di seluruh outlet.\n• Memisahkan mapping item packaging berbayar (box) dengan non-button (mika/plastik) di sistem POS agar stok terkontrol.\n• Memulai koordinasi teknis implementasi ESB Order (ESO) untuk cabang Warung Makan Gulapadi Garut.\n\nPIC Terkait: Nure PR, KGI-Teh Eva, Alifah Hasna, Ekim (ESB Order)',
+        photos: []
+      },
+      {
+        id: 'ACT-20261120-11',
+        date: '2026-11-20',
+        location: 'Gulapadi Surabaya, Tasikmalaya & CCC',
+        title: 'Pemindahan Checker Kitchen Gerobak Surabaya, Setup Memo Event & Hak Akses Data',
+        status: 'Selesai',
+        desc: '• Memindahkan routing printer checker menu Mie Dok-Dok ke station gerobak di Gulapadi Surabaya untuk mempercepat alur penyajian.\n• Menyiapkan tombol transaksi event Catering DevFest Binus Surabaya, Bali Bae Beauty, dan Beauty Class Wardah Tasikmalaya.\n• Membagikan hak akses folder data operasional ke email SPV CCC.\n\nPIC Terkait: Pa Fathin OM, Erik Sandi, Nure PR, A Akbil (SPV CCC)',
+        photos: []
+      },
+      {
+        id: 'ACT-20261121-12',
+        date: '2026-11-21',
+        location: 'Pabrik Donat Surabaya, Tasikmalaya & Tuktuk',
+        title: 'Setup Visit Purpose Waste Donat Polos, Penggabungan Button Tasik & PIN POS Tuktuk',
+        status: 'Selesai',
+        desc: '• Menambahkan visit purpose Waste beserta item Donat Polos untuk pencatatan produk gagal/waste di Pabrik Donat Surabaya.\n• Menggabungkan tampilan button menu & waste cabang Tasikmalaya, mengonfirmasi harga bundling donat Surabaya, serta memberikan akses PIN otorisasi POS ESB Tuktuk (1926).\n\nPIC Terkait: Hanifah (Admin Produksi), Alifah Hasna, Nure PR, A Akbil (SPV CCC)',
+        photos: []
+      },
+      {
+        id: 'ACT-20261124-13',
+        date: '2026-11-24',
+        location: 'Gulapadi Tasikmalaya',
+        title: 'Pembuatan Button Transaksi Big Order Snack Box Wisuda Unper Tasikmalaya',
+        status: 'Selesai',
+        desc: '• Membuat dan mengonfigurasi tombol transaksi khusus Big Order Snack Box Wisuda Universitas Perjuangan (Unper) Tasikmalaya senilai Rp 35.000 (inclusive tax).\n• Melakukan koordinasi pengaturan komponen pajak bersama tim operasional cabang.\n\nPIC Terkait: Pa Taofik, KGI - Pa Fathin OM',
+        photos: []
+      },
+      {
+        id: 'ACT-20261125-14',
+        date: '2026-11-25',
+        location: 'Warung Makan Gulapadi Garut & Pabrik Donat Surabaya',
+        title: 'Finalisasi MoM ESB Order Garut (70 Meja) & Audit Pembaruan Visit Mode PT GJS/GMJ',
+        status: 'Selesai',
+        desc: '• Menyepakati Minutes of Meeting (MoM) teknis ESB Order Warung Makan Gulapadi Garut untuk 70 meja stiker QR ukuran 8x8 cm (pembagian section A1–26, B1–19, C1–19).\n• Memverifikasi kesiapan tombol Snack Box Wisuda Unper serta melakukan audit sinkronisasi pembaruan mode visit POS (pemisahan transaksi PT GJS dan PT GMJ) di Pabrik Donat Surabaya.\n\nPIC Terkait: Ekim (ESB Order), Hanifah (Admin Produksi), Nure PR',
+        photos: []
+      },
+      {
+        id: 'ACT-20261127-15',
+        date: '2026-11-27',
+        location: 'Warung Makan Gulapadi Garut & Gulamanis Jatim',
+        title: 'Aktivasi Sistem ESB Order Garut, Pengiriman Stiker QR & Setup Memo Event Yoga',
+        status: 'Selesai',
+        desc: '• Menyelesaikan pengisian form aktivasi & payment hingga sistem ESB Order Gulapadi Garut berstatus aktif.\n• Mengonfirmasi dimensi cetak stiker QR (8x8 cm) dan alamat pengiriman ke outlet Jl. Bank No. 11 Garut.\n• Mendelegasikan setup button memo event Yoga Class (The Good Circle & Klinik Edelweiss Gulamanis Jatim).\n\nPIC Terkait: Ekim (ESB Order), Nure PR, Aceng (Tim IT)',
+        photos: []
+      },
+      {
+        id: 'ACT-20261203-16',
+        date: '2026-12-03',
+        location: 'All Outlet Gulapadi & Collega Coffee',
+        title: 'Koordinasi Memo Event Awal Desember & Button Non-Sales Denda Kerusakan Properti',
+        status: 'Selesai',
+        desc: '• Mengawal pembuatan tombol transaksi untuk 5 memo event awal Desember: Open Booth Padel Bupati Cup, Penukaran Tiket Efestaphoria Surabaya, Open Booth SD GIS, Wedding Stall Dela, dan Rumah Amal Salman.\n• Membuat button non-sales Denda Kerusakan Properti senilai Rp 150.000 di seluruh cabang untuk pencatatan ganti rugi inventaris.\n\nPIC Terkait: Nure PR, Aceng (Tim IT), Pa Taofik',
+        photos: []
+      },
+      {
+        id: 'ACT-20261204-17',
+        date: '2026-12-04',
+        location: 'Gulapadi Bandung (Kasir & Perangkat Tuktuk 01 / GPI)',
+        title: 'Setup Button Khusus Masjid Salman ITB & Event KEUKEN pada Perangkat Tuktuk 01',
+        status: 'Selesai',
+        desc: '• Menyiapkan dan memverifikasi button khusus pesanan Masjid Salman ITB (donat Rp 5.000 ex tax) pada POS kasir utama.\n• Menyiapkan tombol khusus event KEUKEN (donat Rp 8.500) pada perangkat mobile Tuktuk 01 (tab GPI), beserta dukungan memo Yoga Flow and Glow dan Stall Engagement Sabil.\n\nPIC Terkait: Dela - KGI, Nure PR, Aceng (Tim IT)',
+        photos: []
+      },
+      {
+        id: 'ACT-20261206-18',
+        date: '2026-12-06',
+        location: 'Outlet Gulapadi / Collega',
+        title: 'Penanganan Selisih Harga Menu GrabFood dengan Sistem ESB POS',
+        status: 'Selesai',
+        desc: '• Menindaklanjuti laporan ketidaksesuaian harga jual menu pada aplikasi GrabFood dibandingkan dengan master harga sistem ESB POS.\n• Mengoordinasikan pembaruan dan sinkronisasi tarif menu agar margin platform online sesuai ketentuan.\n\nPIC Terkait: Atria Mutiara, Aceng (Tim IT)',
+        photos: []
+      },
+      {
+        id: 'ACT-20261207-19',
+        date: '2026-12-07',
+        location: 'Warung Makan Gulapadi Garut',
+        title: 'Pelaksanaan Online Set Up & Training ESB Order PT. Gulapadi Nusantara Utama',
+        status: 'On Progress',
+        desc: '• Koordinasi dan pelaksanaan sesi Online Set Up & Training implementasi ESB Order untuk Warung Makan Gulapadi Garut (pukul 14.00–15.00 WIB via Google Meet) bersama tim ESB dan Area Manager.\n• Materi mencakup pengujian alur scan QR meja, penerimaan pesanan di kasir/kitchen, serta simulasi metode pembayaran digital.\n\nPIC Terkait: Ekim (ESB Order), Tim Scheduler ESB',
+        photos: []
+      }
+    ];
+
+    const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbylOtt0Xj28jJrcxi6NO7HYtQ7M3Lt98w9Y5uYxdsodb3Za9Vd07WgdCxq5uWqnGoCfvw/exec";
+    const STORAGE_KEY_URL = "kgi_esb_appscript_url";
+
+    const businessUnits = [
+      { code: 'GB', name: 'Warung Makan Gulapadi Bandung', pt: 'PT. Gulapadi Pasaraya Nusantara', region: 'BANDUNG' },
+      { code: 'DS', name: 'Toko Donat Summarecon', pt: 'PT. Boga Gulapadi Nusantara', region: 'BANDUNG' },
+      { code: 'DB', name: 'Toko Donat Bandung', pt: 'PT. Boga Pasaraya Utama', region: 'BANDUNG' },
+      { code: 'PD', name: 'Pabrik Donat Bandung', pt: 'PT. Gula Manis Indonesia', region: 'BANDUNG' },
+      { code: 'CL', name: 'Collega Coffee', pt: 'PT. Kolega Nusantara Utama', region: 'BANDUNG' },
+      { code: 'CC', name: 'CCC', pt: 'PT. Kolega Nusantara Utama', region: 'BANDUNG' },
+      { code: 'SR', name: 'Serhaya', pt: 'PT. Rhayakan Pasar Indonesia', region: 'BANDUNG' },
+      { code: 'GG', name: 'Warung Makan Gulapadi Garut', pt: 'PT. Gulapadi Nusantara Utama', region: 'PRIANGAN' },
+      { code: 'GT', name: 'Gulapadi Tasikmalaya', pt: 'PT. Gulapadi Dwi Nusantara', region: 'PRIANGAN' },
+      { code: 'DP', name: 'Toko Donat Singaparna', pt: 'PT. Boga Gulapadi Nusantara', region: 'PRIANGAN' },
+      { code: 'GS', name: 'Warung Makan Gulapadi Surabaya', pt: 'PT. Gulapadi Jatim Satu', region: 'JATIM' },
+      { code: 'TD', name: 'Toko Donat Surabaya', pt: 'PT. Gula Manis Jatim', region: 'JATIM' },
+      { code: 'PS', name: 'Pabrik Donat Surabaya', pt: 'PT. Gula Manis Surabaya', region: 'JATIM' },
+      { code: 'KJ', name: 'Keamanan Jatim', pt: 'PT. Keamanan Gulapadi Jatim', region: 'JATIM' }
+    ];
+
+    let appState = {
+      meta: {
+        title: 'LAPORAN DOKUMENTASI KEGIATAN PEKERJAAN IT',
+        company: 'PT. KOLEGA GRUP INDONESIA & PT. GULAPADI NUSANTARA UTAMA',
+        periodFilter: 'ALL',
+        author: 'Rahman Ramadhan',
+        role: 'IT Support Specialist',
+        signDate: 'Bandung, 7 Desember 2026',
+        supervisor: 'Management / General Manager'
+      },
+      activities: []
+    };
+
+    let draftPhotos = [];
+    let userAccounts = [];
+    let isFullscreen = false;
+    let currentView = 'home';
+    let currentReportTab = 'list';
+    let metaSaveTimer = null;
+    let hasAutoMergedOnce = false;
+
+    function refreshIcons() {
+      if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 3. KONEKSI & MERGE DATA NOV–DES KE FIREBASE REALTIME DATABASE
+    // =========================================================================
+    function updateRtdbBadge(state, label) {
+      const el = document.getElementById('rtdbStatusBadge');
+      if (!el) return;
+      if (state === 'ok') {
+        el.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-600';
+        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>${label || 'Terhubung'}</span>`;
+      } else if (state === 'syncing') {
+        el.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-600';
+        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>${label || 'Menyinkronkan'}</span>`;
+      } else {
+        el.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium text-red-600';
+        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-red-500"></span><span>${label || 'Error'}</span>`;
+      }
+    }
+
+    window.syncMissingDefaultActivities = async function(manualTrigger = false) {
+      const existingIds = new Set(appState.activities.map(a => a.id));
+      const updates = {};
+      let addedCount = 0;
+
+      for (const item of DEFAULT_MAPPED_ACTIVITIES) {
+        if (!existingIds.has(item.id)) {
+          updates[item.id] = item;
+          addedCount++;
+        }
+      }
+
+      if (addedCount > 0) {
+        updateRtdbBadge('syncing', `Menambahkan ${addedCount} data...`);
+        await update(REF_ACTIVITIES, updates);
+        updateRtdbBadge('ok', 'Terhubung');
+        if (manualTrigger) {
+          alert(`Berhasil menambahkan ${addedCount} kegiatan November – Desember ke Realtime Database!`);
+        }
+      } else {
+        if (manualTrigger) {
+          alert('Seluruh 19 kegiatan November – Desember sudah lengkap di Realtime Database.');
+        }
+      }
+    };
+
+    function initRealtimeCloud() {
+      onValue(REF_META, (snap) => {
+        if (snap.exists()) {
+          appState.meta = { ...appState.meta, ...snap.val() };
+          syncInputsFromState();
+          window.renderAllViews();
+        }
+      }, (err) => {
+        console.error(err);
+        updateRtdbBadge('err', 'Gagal Koneksi');
+      });
+
+      onValue(REF_MEMOS, async (snapshot) => {
+        const val = snapshot.val();
+        if (val) {
+          // Hapus otomatis 4 data dummy bawaan versi sebelumnya jika masih tersimpan di Firebase
+          const dummyKeys = Object.keys(val).filter(k => DUMMY_MEMO_IDS.includes(k));
+          if (dummyKeys.length > 0) {
+            for (const dk of dummyKeys) {
+              await remove(ref(rtdb, `portal_in_memos/${dk}`));
+            }
+            return;
+          }
+        }
+        const rawList = val ? Object.values(val) : [];
+        rawList.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+        memoList = rawList;
+        if (!memoList.some(m => m.id === selectedMemoId)) {
+          const firstReady = memoList.find(m => getMemoComputedState(m) === 'READY_IT');
+          selectedMemoId = firstReady ? firstReady.id : (memoList[0]?.id || null);
+        }
+        updateMemoCounters();
+        if (currentView === 'memos') window.renderMemosView();
+      });
+
+      onValue(REF_ACTIVITIES, async (snapshot) => {
+        const val = snapshot.val() || {};
+        const list = Object.values(val);
+        list.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        appState.activities = list;
+        window.renderAllViews();
+        updateRtdbBadge('ok', 'Terhubung');
+
+        if (!hasAutoMergedOnce) {
+          hasAutoMergedOnce = true;
+          await window.syncMissingDefaultActivities(false);
+        }
+      }, (err) => {
+        console.error(err);
+        updateRtdbBadge('err', 'Akses Ditolak');
+      });
+    }
+
+    // =========================================================================
+    // 4. NAVIGASI UTAMA & SUB-TAB REPORT IT
+    // =========================================================================
+    const PAGE_LABELS = {
+      home: 'Command Center',
+      esb: 'Master Data ESB POS',
+      memos: 'Approval & Pratinjau In-Memo',
+      report: 'Report Pekerjaan IT',
+      users: 'Akses Akun'
+    };
+
+    window.toggleSidebar = function(open) {
+      const sb = document.getElementById('appSidebar');
+      const ov = document.getElementById('mobileOverlay');
+      sb.classList.toggle('-translate-x-full', !open);
+      ov.classList.toggle('hidden', !open);
+    };
+
+    window.switchView = function(viewName) {
+      currentView = viewName;
+      ['home', 'esb', 'memos', 'report', 'users'].forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== viewName);
+        const link = document.getElementById(`nav-${v}`);
+        if (link) link.classList.toggle('active', v === viewName);
+      });
+
+      document.getElementById('headerBreadcrumb').textContent = PAGE_LABELS[viewName] || 'Workspace';
+      window.toggleSidebar(false);
+
+      if (viewName === 'users') window.loadUsersFromServer();
+      if (viewName === 'memos') window.renderMemosView();
+      window.renderAllViews();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.switchReportTab = function(tabName) {
+      if (currentView !== 'report') {
+        window.switchView('report');
+      }
+      currentReportTab = tabName;
+
+      ['list', 'form', 'meta', 'preview'].forEach(t => {
+        document.getElementById(`rview-${t}`).classList.toggle('hidden', t !== tabName);
+        const btn = document.getElementById(`rtab-${t}`);
+        if (btn) btn.classList.toggle('active', t === tabName);
+      });
+
+      window.renderAllViews();
+    };
+
+    window.openNewItActivity = function(preselectedOutlet = '') {
+      window.resetActivityForm();
+      if (preselectedOutlet) {
+        document.getElementById('actLocation').value = preselectedOutlet;
+      }
+      window.switchReportTab('form');
+    };
+
+    // =========================================================================
+    // 5. SESSION & APPS SCRIPT URL MANAGEMENT (STRICT DIVISI IT)
+    // =========================================================================
+    function checkUserSession() {
+      const raw = localStorage.getItem('kgi_portal_session') || sessionStorage.getItem('kgi_portal_session');
+      if (!raw) {
+        window.location.replace('login.html?divisi=it');
+        return null;
+      }
+      try {
+        const user = JSON.parse(raw);
+        if ((user.division || '').toLowerCase() !== 'it') {
+          window.location.replace(user.division === 'bd' ? 'bd.html' : 'esb.html?divisi=marketing');
+          return null;
+        }
+        const fullName = user.name || 'Rahman Ramadhan';
+        const firstName = fullName.split(' ')[0];
+        document.getElementById('sbUserName').textContent = fullName;
+        document.getElementById('sbUserRole').textContent = user.role || 'IT Support';
+        document.getElementById('sbUserAvatar').textContent = fullName.charAt(0).toUpperCase();
+        document.getElementById('welcomeName').textContent = firstName;
+        return user;
+      } catch (e) {
+        window.location.replace('login.html?divisi=it');
+        return null;
+      }
+    }
+
+    window.logoutPortal = function() {
+      localStorage.removeItem('kgi_portal_session');
+      sessionStorage.removeItem('kgi_portal_session');
+      window.location.replace('index.html');
+    };
+
+    function getSavedAppsScriptUrl() {
+      return localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_APPS_SCRIPT_URL || "";
+    }
+
+    function applyAppsScriptUrl(url) {
+      const frame = document.getElementById('esbAppsScriptFrame');
+      const empty = document.getElementById('esbEmptyState');
+      const extAnchor = document.getElementById('esbExternalAnchor');
+      const badge = document.getElementById('sidebarConnBadge');
+
+      if (url && url.trim() !== "") {
+        const baseClean = url.trim();
+        // Paksa parameter divisi=it agar Apps Script membuka mode khusus IT (bukan Marketing/BD)
+        const sep = baseClean.includes('?') ? '&' : '?';
+        const itLockedUrl = `${baseClean}${sep}divisi=it`;
+
+        frame.src = itLockedUrl;
+        frame.classList.remove('hidden');
+        empty.classList.add('hidden');
+        if (extAnchor) extAnchor.href = itLockedUrl;
+
+        badge.className = "inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-600";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Terhubung</span>`;
+      } else {
+        frame.src = "";
+        frame.classList.add('hidden');
+        empty.classList.remove('hidden');
+        if (extAnchor) extAnchor.href = "#";
+
+        badge.className = "inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-600";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>Offline</span>`;
+      }
+    }
+
+    window.openUrlConfigModal = function() {
+      document.getElementById('appsScriptUrlInput').value = getSavedAppsScriptUrl();
+      document.getElementById('urlConfigModal').classList.remove('hidden');
+    };
+
+    window.closeUrlConfigModal = function() {
+      document.getElementById('urlConfigModal').classList.add('hidden');
+    };
+
+    window.saveAppsScriptUrl = function(e) {
+      e.preventDefault();
+      const val = document.getElementById('appsScriptUrlInput').value.trim();
+      localStorage.setItem(STORAGE_KEY_URL, val);
+      applyAppsScriptUrl(val);
+      window.closeUrlConfigModal();
+      window.loadUsersFromServer();
+    };
+
+    window.reloadEsbIframe = function() {
+      const frame = document.getElementById('esbAppsScriptFrame');
+      if (frame.src) frame.src = frame.src;
+    };
+
+    window.toggleEsbFullscreen = function() {
+      const box = document.getElementById('esbEmbedContainer');
+      const label = document.getElementById('fullscreenBtnLabel');
+      isFullscreen = !isFullscreen;
+      box.classList.toggle('iframe-fullscreen', isFullscreen);
+      label.textContent = isFullscreen ? 'Keluar' : 'Layar Penuh';
+    };
+
+    // =========================================================================
+    // 6. DIREKTORI OUTLET DI HALAMAN UTAMA
+    // =========================================================================
+    window.renderOutletsList = function(regionFilter = 'ALL') {
+      ['ALL', 'BANDUNG', 'PRIANGAN', 'JATIM'].forEach(r => {
+        const btn = document.getElementById(`reg-${r}`);
+        if (btn) {
+          btn.className = (r === regionFilter)
+            ? 'px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-900 text-white'
+            : 'px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900';
+        }
+      });
+
+      const list = regionFilter === 'ALL' ? businessUnits : businessUnits.filter(u => u.region === regionFilter);
+      const grid = document.getElementById('outletsGrid');
+      grid.innerHTML = list.map((u, idx) => {
+        const keyword = u.name.toLowerCase().replace('warung makan ', '').replace('toko donat ', '');
+        const count = appState.activities.filter(a =>
+          (a.location || '').toLowerCase().includes(keyword)
+        ).length;
+        const borderRight = idx % 2 === 0 ? 'md:border-r md:border-zinc-200' : '';
+        const borderTop = idx >= 2 ? 'md:border-t md:border-zinc-200' : '';
+        return `
+          <div onclick="window.openNewItActivity('${u.name}')" class="p-3.5 sm:px-5 hover:bg-zinc-50 cursor-pointer flex items-center justify-between transition ${borderRight} ${borderTop}">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="text-[11px] font-mono-code font-semibold text-zinc-500 bg-zinc-100 px-2 py-1 rounded shrink-0">${u.code}</span>
+              <div class="truncate">
+                <div class="text-xs font-semibold text-zinc-900 truncate">${u.name}</div>
+                <div class="text-[11px] text-zinc-400 truncate">${u.pt}</div>
+              </div>
+            </div>
+            <span class="ml-3 text-[11px] font-mono-code text-zinc-400 shrink-0">${count} log</span>
+          </div>
+        `;
+      }).join('');
+    };
+
+    // =========================================================================
+    // 7. HELPERS FORM, FOTO & CRUD REALTIME DATABASE
+    // =========================================================================
+    function formatTanggalIndo(isoDate) {
+      if (!isoDate) return '-';
+      const bulan = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parseInt(parts[2], 10)} ${bulan[parseInt(parts[1], 10) - 1] || parts[1]} ${parts[0]}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = new Image();
+          img.onload = function() {
+            const canvas = document.createElement('canvas');
+            const maxW = 900;
+            const scale = Math.min(1, maxW / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.75));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.handlePhotoFiles = async function(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      for (const file of files) {
+        const dataUrl = await compressImageFile(file);
+        const defaultCaption = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ');
+        draftPhotos.push({ dataUrl, caption: defaultCaption });
+      }
+      event.target.value = '';
+      renderDraftPhotos();
+    };
+
+    function renderDraftPhotos() {
+      const container = document.getElementById('draftPhotosContainer');
+      if (draftPhotos.length === 0) {
+        container.innerHTML = `<p class="col-span-full text-xs text-zinc-400 py-3 text-center">Belum ada foto dokumentasi yang dipilih.</p>`;
+        return;
+      }
+
+      container.innerHTML = draftPhotos.map((p, idx) => `
+        <div class="bg-white border border-zinc-200 rounded-md p-2 space-y-2 relative">
+          <img src="${p.dataUrl}" alt="Preview" class="w-full h-32 object-cover rounded bg-zinc-100">
+          <input type="text" value="${escapeHtml(p.caption)}"
+            oninput="window.updateDraftCaption(${idx}, this.value)"
+            placeholder="Keterangan foto..."
+            class="w-full text-xs border border-zinc-200 rounded px-2.5 py-1">
+          <button type="button" onclick="window.removeDraftPhoto(${idx})"
+            class="absolute top-3 right-3 bg-red-600 text-white text-[11px] font-bold w-5 h-5 rounded-full">
+            ✕
+          </button>
+        </div>
+      `).join('');
+    }
+
+    window.updateDraftCaption = function(idx, val) {
+      if (draftPhotos[idx]) draftPhotos[idx].caption = val;
+    };
+
+    window.removeDraftPhoto = function(idx) {
+      draftPhotos.splice(idx, 1);
+      renderDraftPhotos();
+    };
+
+    window.handleSaveActivity = async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmitActivity');
+      const origLabel = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan ke Cloud...';
+
+      const editId = document.getElementById('editActivityId').value;
+      const itemObj = {
+        id: editId || ('ACT-' + Date.now()),
+        date: document.getElementById('actDate').value,
+        location: document.getElementById('actLocation').value.trim(),
+        title: document.getElementById('actTitle').value.trim(),
+        status: document.getElementById('actStatus').value,
+        desc: document.getElementById('actDesc').value.trim(),
+        photos: JSON.parse(JSON.stringify(draftPhotos))
+      };
+
+      try {
+        updateRtdbBadge('syncing', 'Menyimpan...');
+        await set(ref(rtdb, `portal_report_it/activities/${itemObj.id}`), itemObj);
+        window.resetActivityForm();
+        window.switchReportTab('list');
+      } catch (err) {
+        alert('Gagal menyimpan ke Realtime Database: ' + err.message);
+        updateRtdbBadge('err', 'Gagal Simpan');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origLabel;
+      }
+    };
+
+    window.editActivity = function(id) {
+      const item = appState.activities.find(a => a.id === id);
+      if (!item) return;
+
+      document.getElementById('editActivityId').value = item.id;
+      document.getElementById('actDate').value = item.date;
+      document.getElementById('actLocation').value = item.location;
+      document.getElementById('actTitle').value = item.title;
+      document.getElementById('actStatus').value = item.status;
+      document.getElementById('actDesc').value = item.desc;
+      draftPhotos = JSON.parse(JSON.stringify(item.photos || []));
+      renderDraftPhotos();
+
+      document.getElementById('formActivityHeading').textContent = 'Edit Kegiatan & Dokumentasi Pekerjaan IT';
+      document.getElementById('btnSubmitActivity').textContent = 'Simpan Perubahan';
+      document.getElementById('btnCancelEdit').classList.remove('hidden');
+      window.switchReportTab('form');
+    };
+
+    window.deleteActivity = async function(id) {
+      if (!confirm('Hapus kegiatan ini dari Realtime Database?')) return;
+      try {
+        updateRtdbBadge('syncing', 'Menghapus...');
+        await remove(ref(rtdb, `portal_report_it/activities/${id}`));
+      } catch (err) {
+        alert('Gagal menghapus: ' + err.message);
+      }
+    };
+
+    window.resetActivityForm = function() {
+      document.getElementById('activityForm').reset();
+      document.getElementById('editActivityId').value = '';
+      document.getElementById('actDate').value = new Date().toISOString().split('T')[0];
+      draftPhotos = [];
+      renderDraftPhotos();
+      document.getElementById('formActivityHeading').textContent = 'Input Kegiatan & Dokumentasi Pekerjaan IT';
+      document.getElementById('btnSubmitActivity').textContent = 'Simpan ke Cloud';
+      document.getElementById('btnCancelEdit').classList.add('hidden');
+    };
+
+    window.syncQuickPeriod = function(val) {
+      document.getElementById('periodFilter').value = val;
+      document.getElementById('previewPeriodQuick').value = val;
+      document.getElementById('listMonthFilter').value = val;
+      window.saveAndRender();
+    };
+
+    window.saveAndRender = function() {
+      appState.meta.title = document.getElementById('metaTitle').value;
+      appState.meta.company = document.getElementById('metaCompany').value;
+      appState.meta.periodFilter = document.getElementById('periodFilter').value;
+      appState.meta.author = document.getElementById('metaAuthor').value;
+      appState.meta.role = document.getElementById('metaRole').value;
+      appState.meta.signDate = document.getElementById('metaSignDate').value;
+      appState.meta.supervisor = document.getElementById('metaSupervisor').value;
+
+      document.getElementById('previewPeriodQuick').value = appState.meta.periodFilter;
+      document.getElementById('listMonthFilter').value = appState.meta.periodFilter;
+      window.renderAllViews();
+
+      clearTimeout(metaSaveTimer);
+      metaSaveTimer = setTimeout(async () => {
+        try {
+          updateRtdbBadge('syncing', 'Menyimpan kop...');
+          await set(REF_META, appState.meta);
+          updateRtdbBadge('ok', 'Terhubung');
+        } catch (err) {
+          console.error(err);
+        }
+      }, 600);
+    };
+
+    function syncInputsFromState() {
+      document.getElementById('metaTitle').value = appState.meta.title || '';
+      document.getElementById('metaCompany').value = appState.meta.company || '';
+      document.getElementById('periodFilter').value = appState.meta.periodFilter || 'ALL';
+      document.getElementById('previewPeriodQuick').value = appState.meta.periodFilter || 'ALL';
+      document.getElementById('listMonthFilter').value = appState.meta.periodFilter || 'ALL';
+      document.getElementById('metaAuthor').value = appState.meta.author || '';
+      document.getElementById('metaRole').value = appState.meta.role || '';
+      document.getElementById('metaSignDate').value = appState.meta.signDate || '';
+      document.getElementById('metaSupervisor').value = appState.meta.supervisor || '';
+    }
+
+    // =========================================================================
+    // 8. RENDER SEMUA TAMPILAN
+    // =========================================================================
+    window.renderAllViews = function() {
+      const m = appState.meta;
+      const total = appState.activities.length;
+      const count2026 = appState.activities.filter(a => (a.date || '').startsWith('2026')).length;
+      const count2027 = appState.activities.filter(a => (a.date || '').startsWith('2027')).length;
+      const totalPhotos = appState.activities.reduce((acc, a) => acc + (a.photos ? a.photos.length : 0), 0);
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-2026').textContent = count2026;
+      document.getElementById('kpi-2027').textContent = count2027;
+      document.getElementById('kpi-photos').textContent = totalPhotos;
+      document.getElementById('sidebarReportCount').textContent = total;
+      document.getElementById('tabListCount').textContent = total;
+
+      const searchQ = (document.getElementById('itSearchInput')?.value || '').toLowerCase();
+      const filtered = appState.activities.filter(a => {
+        const matchMonth = m.periodFilter === 'ALL' ? true : (a.date || '').startsWith(m.periodFilter);
+        const matchQ = !searchQ || `${a.location} ${a.title} ${a.desc} ${a.status}`.toLowerCase().includes(searchQ);
+        return matchMonth && matchQ;
+      });
+
+      const listEl = document.getElementById('rtdbActivityList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="p-10 text-center text-xs text-zinc-400">Belum ada kegiatan yang sesuai filter.</div>`;
+      } else {
+        listEl.innerHTML = filtered.map((item, idx) => {
+          const photoCount = (item.photos || []).length;
+          const dotColor = item.status === 'Selesai' ? 'bg-emerald-500' : 'bg-amber-500';
+          return `
+            <div class="p-4 sm:px-5 hover:bg-zinc-50/70 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="space-y-1.5 min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="font-mono-code font-semibold text-zinc-400">#${idx + 1}</span>
+                  <span class="font-mono-code text-zinc-600">${formatTanggalIndo(item.date)}</span>
+                  <span class="text-zinc-300">•</span>
+                  <span class="font-semibold text-[#154652]">${escapeHtml(item.location)}</span>
+                  <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-zinc-600 bg-zinc-100 px-2 py-0.5 rounded">
+                    <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>
+                    <span>${escapeHtml(item.status)}</span>
+                  </span>
+                </div>
+                <h3 class="text-sm font-semibold text-zinc-900">${escapeHtml(item.title)}</h3>
+                <p class="text-xs text-zinc-500 line-clamp-2 leading-relaxed">${escapeHtml(item.desc)}</p>
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[11px] font-mono-code text-zinc-500 bg-zinc-100 px-2 py-1 rounded mr-1">
+                  ${photoCount} foto
+                </span>
+                <button type="button" onclick="window.editActivity('${item.id}')" class="h-7 px-2.5 rounded border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-700">
+                  Edit
+                </button>
+                <button type="button" onclick="window.deleteActivity('${item.id}')" class="h-7 px-2.5 rounded border border-zinc-200 bg-white hover:bg-red-50 text-xs font-medium text-red-600">
+                  Hapus
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('viewTitle').textContent = m.title || 'LAPORAN DOKUMENTASI KEGIATAN PEKERJAAN IT';
+      document.getElementById('viewCompany').textContent = m.company || 'PT. KOLEGA GRUP INDONESIA';
+      document.getElementById('viewAuthor').textContent = m.author || '-';
+      document.getElementById('viewRole').textContent = m.role || '-';
+      document.getElementById('viewSignDate').textContent = m.signDate || '-';
+      document.getElementById('viewSignAuthor').textContent = m.author || '-';
+      document.getElementById('viewSignRole').textContent = m.role || '-';
+      document.getElementById('viewSignSupervisor').textContent = m.supervisor || '-';
+
+      const periodMap = {
+        'ALL': 'Semua Periode (2026 – 2027)',
+        '2026': 'Tahun 2026 (November – Desember)',
+        '2026-11': 'November 2026',
+        '2026-12': 'Desember 2026',
+        '2027': 'Tahun 2027 (Januari – Desember)',
+        '2027-01': 'Januari 2027',
+        '2027-02': 'Februari 2027',
+        '2027-03': 'Maret 2027',
+        '2027-04': 'April 2027',
+        '2027-05': 'Mei 2027',
+        '2027-06': 'Juni 2027',
+        '2027-07': 'Juli 2027',
+        '2027-08': 'Agustus 2027',
+        '2027-09': 'September 2027',
+        '2027-10': 'Oktober 2027',
+        '2027-11': 'November 2027',
+        '2027-12': 'Desember 2027'
+      };
+      document.getElementById('viewPeriodLabel').textContent = periodMap[m.periodFilter] || m.periodFilter || 'Semua Periode (2026 – 2027)';
+
+      document.getElementById('statTotal').textContent = filtered.length;
+      document.getElementById('stat2026').textContent = count2026;
+      document.getElementById('stat2027').textContent = count2027;
+      document.getElementById('viewTotalCount').textContent = `${filtered.length} Kegiatan`;
+
+      const previewList = document.getElementById('activitiesReportList');
+      if (filtered.length === 0) {
+        previewList.innerHTML = `<div class="border border-dashed border-zinc-200 rounded-lg p-8 text-center text-xs text-zinc-400">Belum ada kegiatan pada periode ini.</div>`;
+      } else {
+        previewList.innerHTML = filtered.map((item, index) => {
+          const photosHtml = (item.photos && item.photos.length > 0)
+            ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+                ${item.photos.map(p => `
+                  <figure class="border border-zinc-200 rounded-lg overflow-hidden bg-zinc-50 break-inside-avoid">
+                    <img src="${p.dataUrl}" alt="${escapeHtml(p.caption)}" class="w-full h-48 object-cover">
+                    <figcaption class="px-3 py-1.5 text-[11px] font-medium text-zinc-600 text-center bg-white border-t border-zinc-100">
+                      ${escapeHtml(p.caption || 'Dokumentasi Kegiatan')}
+                    </figcaption>
+                  </figure>
+                `).join('')}
+              </div>
+            `
+            : '';
+
+          return `
+            <article class="border border-zinc-200 rounded-lg p-5 bg-white space-y-2.5 break-inside-avoid">
+              <div class="flex items-start justify-between gap-3 border-b border-zinc-100 pb-2.5">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <span class="bg-[#154652] text-white text-[10px] font-bold px-2 py-0.5 rounded">#${index + 1}</span>
+                    <span class="text-xs font-semibold text-zinc-700">${formatTanggalIndo(item.date)}</span>
+                    <span class="text-zinc-300">•</span>
+                    <span class="text-xs font-semibold text-[#154652]">${escapeHtml(item.location)}</span>
+                  </div>
+                  <h3 class="text-sm font-bold text-zinc-900">${escapeHtml(item.title)}</h3>
+                </div>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-zinc-100 text-zinc-700 border border-zinc-200 shrink-0">
+                  ${escapeHtml(item.status)}
+                </span>
+              </div>
+
+              <p class="text-xs text-zinc-700 leading-relaxed whitespace-pre-line">${escapeHtml(item.desc)}</p>
+              ${photosHtml}
+            </article>
+          `;
+        }).join('');
+      }
+
+      
+      const recentFeedEl = document.getElementById('recentActivitiesFeed');
+      if (recentFeedEl) {
+        const recent = [...appState.activities].reverse().slice(0, 5);
+        if (recent.length === 0) {
+          recentFeedEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Menunggu sinkronisasi data dari Firebase RTDB...</div>`;
+        } else {
+          recentFeedEl.innerHTML = recent.map(item => {
+            const photoCount = (item.photos || []).length;
+            const isDone = item.status === 'Selesai';
+            const badgeCls = isDone
+              ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80'
+              : 'bg-amber-50 text-amber-700 border-amber-200/80';
+            return `
+              <div onclick="window.editActivity('${item.id}')" class="p-4 hover:bg-slate-50/90 transition cursor-pointer flex items-start justify-between gap-3 group">
+                <div class="min-w-0 space-y-1">
+                  <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                    <span class="font-mono-code font-semibold text-slate-500">${formatTanggalIndo(item.date)}</span>
+                    <span class="text-slate-300">•</span>
+                    <span class="font-bold text-[#154652] truncate">${escapeHtml(item.location)}</span>
+                  </div>
+                  <div class="text-xs font-bold text-slate-900 group-hover:text-[#154652] transition line-clamp-1">${escapeHtml(item.title)}</div>
+                  <p class="text-[11px] text-slate-500 line-clamp-1">${escapeHtml(item.desc)}</p>
+                </div>
+                <div class="flex flex-col items-end gap-1.5 shrink-0">
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md border ${badgeCls}">${escapeHtml(item.status)}</span>
+                  <span class="text-[10px] font-mono-code text-slate-400">${photoCount} foto</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+      window.renderOutletsList();
+
+      refreshIcons();
+    };
+
+    // =========================================================================
+    // 9. EXPORT PDF LANGSUNG & BACKUP/RESTORE JSON
+    // =========================================================================
+    window.downloadPdfDirect = async function(btnEl) {
+      if (typeof html2pdf === 'undefined') {
+        alert('Library PDF sedang dimuat, coba sesaat lagi.');
+        return;
+      }
+
+      const originalText = btnEl ? btnEl.innerHTML : '';
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = 'Memproses PDF...';
+      }
+
+      if (currentView !== 'report' || currentReportTab !== 'preview') {
+        window.switchReportTab('preview');
+      }
+
+      await new Promise(resolve => setTimeout(resolve, 250));
+
+      const element = document.getElementById('reportSheet');
+      const periodSuffix = {
+        'ALL': '2026_2027',
+        '2026': 'Tahun_2026',
+        '2026-11': 'November_2026',
+        '2026-12': 'Desember_2026',
+        '2027': 'Tahun_2027',
+        '2027-01': 'Januari_2027',
+        '2027-02': 'Februari_2027',
+        '2027-03': 'Maret_2027',
+        '2027-04': 'April_2027',
+        '2027-05': 'Mei_2027',
+        '2027-06': 'Juni_2027',
+        '2027-07': 'Juli_2027',
+        '2027-08': 'Agustus_2027',
+        '2027-09': 'September_2027',
+        '2027-10': 'Oktober_2027',
+        '2027-11': 'November_2027',
+        '2027-12': 'Desember_2027'
+      }[appState.meta.periodFilter] || (appState.meta.periodFilter || '2026_2027').replace(/[^a-zA-Z0-9]/g, '_');
+
+      document.body.classList.add('pdf-export-mode');
+
+      const opt = {
+        margin: [12, 10, 12, 10],
+        filename: `Report_Pekerjaan_IT_${periodSuffix}.pdf`,
+        image: { type: 'jpeg', quality: 0.92 },
+        html2canvas: { scale: 2, useCORS: true, letterRendering: true, scrollY: 0 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+      };
+
+      try {
+        await html2pdf().set(opt).from(element).save();
+      } catch (err) {
+        alert('Gagal membuat PDF: ' + err.message);
+      } finally {
+        document.body.classList.remove('pdf-export-mode');
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.innerHTML = originalText;
+        }
+      }
+    };
+
+    window.exportBackupJson = function() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Backup_Report_IT_RTDB_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+    };
+
+    window.importBackupJson = async function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.meta && Array.isArray(parsed.activities)) {
+            updateRtdbBadge('syncing', 'Mengunggah backup...');
+            const activitiesMap = {};
+            for (const act of parsed.activities) {
+              activitiesMap[act.id] = act;
+            }
+            await set(ref(rtdb, 'portal_report_it'), {
+              meta: parsed.meta,
+              activities: activitiesMap
+            });
+            alert('Data dan foto backup berhasil dipulihkan ke Realtime Database!');
+          }
+        } catch (err) {
+          alert('Gagal memulihkan JSON: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    // =========================================================================
+    // 10. MANAJEMEN AKUN USER (GOOGLE SHEETS APPS SCRIPT)
+    // =========================================================================
+    window.loadUsersFromServer = async function() {
+      const url = getSavedAppsScriptUrl();
+      const tbody = document.getElementById('usersTableBody');
+      if (!url) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-zinc-400">Pasang URL Apps Script terlebih dahulu untuk memuat daftar akun.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-zinc-500">Memuat data akun...</td></tr>`;
+      try {
+        const res = await fetch(`${url}?action=getUsers`);
+        const json = await res.json();
+        if (json.status === 'success') {
+          userAccounts = json.users || [];
+          renderUsersTable();
+        }
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-red-500">Gagal memuat data: ${e.message}</td></tr>`;
+      }
+    };
+
+    function renderUsersTable() {
+      const tbody = document.getElementById('usersTableBody');
+      if (userAccounts.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-zinc-400">Belum ada akun terdaftar.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = userAccounts.map(u => {
+        const active = String(u.status).toUpperCase() === 'AKTIF';
+        return `
+          <tr class="hover:bg-zinc-50/80">
+            <td class="py-3 px-4 font-medium text-zinc-900">${u.name}</td>
+            <td class="py-3 px-4 font-mono-code text-zinc-600">${u.username}</td>
+            <td class="py-3 px-4 text-zinc-600">${u.email}</td>
+            <td class="py-3 px-4 text-zinc-700">${u.role}</td>
+            <td class="py-3 px-4">
+              <span class="inline-flex items-center gap-1.5 text-xs font-medium ${active ? 'text-emerald-700' : 'text-zinc-400'}">
+                <span class="w-1.5 h-1.5 rounded-full ${active ? 'bg-emerald-500' : 'bg-zinc-300'}"></span>
+                <span>${u.status}</span>
+              </span>
+            </td>
+            <td class="py-3 px-4 text-right space-x-1">
+              <button type="button" onclick="window.editUserAccount(${u.rowIndex})" class="p-1 text-zinc-400 hover:text-zinc-900 rounded" title="Edit">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" onclick="window.deleteUserAccountRow(${u.rowIndex}, '${u.username}')" class="p-1 text-zinc-400 hover:text-red-600 rounded" title="Hapus">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      refreshIcons();
+    }
+
+    window.openUserModal = function() {
+      document.getElementById('userModalTitle').textContent = 'Tambah Akun';
+      document.getElementById('userEditRowIndex').value = '';
+      document.getElementById('userFullName').value = '';
+      document.getElementById('userUsername').value = '';
+      document.getElementById('userPassword').value = '';
+      document.getElementById('userEmail').value = '';
+      document.getElementById('userRole').value = '';
+      document.getElementById('userStatus').value = 'AKTIF';
+      document.getElementById('userAccountModal').classList.remove('hidden');
+    };
+
+    window.closeUserModal = function() {
+      document.getElementById('userAccountModal').classList.add('hidden');
+    };
+
+    window.editUserAccount = function(rowIndex) {
+      const u = userAccounts.find(x => x.rowIndex === rowIndex);
+      if (!u) return;
+      document.getElementById('userModalTitle').textContent = 'Edit Akun';
+      document.getElementById('userEditRowIndex').value = u.rowIndex;
+      document.getElementById('userFullName').value = u.name;
+      document.getElementById('userUsername').value = u.username;
+      document.getElementById('userPassword').value = u.password;
+      document.getElementById('userEmail').value = u.email;
+      document.getElementById('userRole').value = u.role;
+      document.getElementById('userStatus').value = u.status;
+      document.getElementById('userAccountModal').classList.remove('hidden');
+    };
+
+    window.saveUserAccountForm = async function(e) {
+      e.preventDefault();
+      const url = getSavedAppsScriptUrl();
+      if (!url) return alert('Pasang URL Apps Script terlebih dahulu.');
+
+      const btn = document.getElementById('btnSaveUser');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      const data = {
+        rowIndex: document.getElementById('userEditRowIndex').value || null,
+        name: document.getElementById('userFullName').value.trim(),
+        username: document.getElementById('userUsername').value.trim(),
+        password: document.getElementById('userPassword').value.trim(),
+        email: document.getElementById('userEmail').value.trim(),
+        role: document.getElementById('userRole').value.trim(),
+        status: document.getElementById('userStatus').value
+      };
+
+      await fetch(url, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'saveUser', data })
+      });
+
+      btn.disabled = false;
+      btn.textContent = 'Simpan';
+      window.closeUserModal();
+      window.loadUsersFromServer();
+    };
+
+    window.deleteUserAccountRow = async function(rowIndex, username) {
+      if (!confirm(`Hapus akun "${username}"?`)) return;
+      const url = getSavedAppsScriptUrl();
+      if (!url) return;
+      await fetch(url, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'deleteUser', rowIndex })
+      });
+      window.loadUsersFromServer();
+    };
+
+    // =========================================================================
+    // 10B. MODUL PRATINJAU IN-MEMO & APPROVAL TRACKER (SIAP EKSEKUSI IT)
+    // =========================================================================
+    function getMemoComputedState(memo) {
+      if (memo.itExecuted) return 'EXECUTED';
+      const approvers = Array.isArray(memo.approvers) ? memo.approvers : [];
+      if (approvers.some(a => String(a.status).toUpperCase() === 'REJECTED')) return 'REJECTED';
+      const allApproved = approvers.length > 0 && approvers.every(a => String(a.status).toUpperCase() === 'APPROVED');
+      return allApproved ? 'READY_IT' : 'PENDING';
+    }
+
+    function updateMemoCounters() {
+      const total = memoList.length;
+      const pending = memoList.filter(m => getMemoComputedState(m) === 'PENDING').length;
+      const ready = memoList.filter(m => getMemoComputedState(m) === 'READY_IT').length;
+      const executed = memoList.filter(m => getMemoComputedState(m) === 'EXECUTED').length;
+
+      const sbBadge = document.getElementById('sidebarReadyMemoCount');
+      if (sbBadge) {
+        sbBadge.textContent = ready;
+        sbBadge.className = ready > 0
+          ? 'text-[11px] font-mono-code font-extrabold text-emerald-900 bg-emerald-300 px-2 py-0.5 rounded-md'
+          : 'text-[11px] font-mono-code font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md';
+      }
+
+      const homeReady = document.getElementById('homeReadyMemoPill');
+      const homePending = document.getElementById('homePendingMemoPill');
+      if (homeReady) homeReady.textContent = `${ready} Siap Eksekusi IT`;
+      if (homePending) homePending.textContent = `${pending} Menunggu Approval`;
+
+      const elAll = document.getElementById('memoStatAll');
+      const elPend = document.getElementById('memoStatPending');
+      const elReady = document.getElementById('memoStatReady');
+      const elExec = document.getElementById('memoStatExecuted');
+      if (elAll) elAll.textContent = total;
+      if (elPend) elPend.textContent = pending;
+      if (elReady) elReady.textContent = ready;
+      if (elExec) elExec.textContent = executed;
+    }
+
+    window.setMemoFilter = function(filterKey) {
+      currentMemoFilter = filterKey;
+      ['ALL', 'PENDING', 'READY_IT', 'EXECUTED'].forEach(k => {
+        const pill = document.getElementById(`memoPill-${k}`);
+        const card = document.getElementById(`memoFilterCard-${k}`);
+        if (pill) {
+          pill.className = (k === filterKey)
+            ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition'
+            : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition';
+        }
+        if (card) {
+          card.classList.toggle('ring-2', k === filterKey);
+          card.classList.toggle('ring-[#154652]', k === filterKey);
+        }
+      });
+      window.renderMemosView();
+    };
+
+    window.selectMemoCard = function(id) {
+      selectedMemoId = id;
+      window.renderMemosView();
+    };
+
+    window.renderMemosView = function() {
+      updateMemoCounters();
+      const q = (document.getElementById('memoSearchInput')?.value || '').toLowerCase();
+
+      const filtered = memoList.filter(m => {
+        const st = getMemoComputedState(m);
+        const matchFilter = currentMemoFilter === 'ALL' ? true : st === currentMemoFilter;
+        const approverNames = (m.approvers || []).map(a => `${a.name} ${a.role}`).join(' ');
+        const matchQ = !q || `${m.memoNumber} ${m.title} ${m.outlet} ${m.requester} ${m.division} ${approverNames}`.toLowerCase().includes(q);
+        return matchFilter && matchQ;
+      });
+
+      const listContainer = document.getElementById('memoCardsList');
+      if (!listContainer) return;
+
+      if (filtered.length === 0) {
+        listContainer.innerHTML = `
+          <div class="dash-card p-8 text-center space-y-2">
+            <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+              <i data-lucide="inbox" class="w-5 h-5"></i>
+            </div>
+            <p class="text-xs font-semibold text-slate-600">${memoList.length === 0 ? 'Belum ada data In-Memo di Google Sheets (0 data).' : 'Tidak ada memo yang sesuai filter saat ini.'}</p>
+          </div>`;
+      } else {
+        listContainer.innerHTML = filtered.map(m => {
+          const st = getMemoComputedState(m);
+          const approvers = m.approvers || [];
+          const approvedCount = approvers.filter(a => String(a.status).toUpperCase() === 'APPROVED').length;
+          const totalApp = approvers.length || 1;
+          const pct = Math.round((approvedCount / totalApp) * 100);
+          const pendingNames = approvers.filter(a => String(a.status).toUpperCase() === 'PENDING').map(a => a.name.split(' ')[0]);
+          const isSelected = m.id === selectedMemoId;
+
+          let badgeHtml = '';
+          let barColor = 'bg-amber-500';
+          if (st === 'READY_IT') {
+            badgeHtml = `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>SIAP EKSEKUSI IT</span>`;
+            barColor = 'bg-emerald-500';
+          } else if (st === 'EXECUTED') {
+            badgeHtml = `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#154652]/10 text-[#154652] border border-[#154652]/20">SELESAI DI ESB</span>`;
+            barColor = 'bg-[#154652]';
+          } else if (st === 'REJECTED') {
+            badgeHtml = `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">DITOLAK</span>`;
+            barColor = 'bg-rose-500';
+          } else {
+            badgeHtml = `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200/80">APPROVAL ${approvedCount}/${totalApp}</span>`;
+          }
+
+          return `
+            <article onclick="window.selectMemoCard('${m.id}')"
+              class="dash-card p-4 cursor-pointer transition hover:border-slate-300 ${isSelected ? 'ring-2 ring-[#154652] bg-teal-50/15 border-[#154652]/40' : ''}">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-[11px] font-mono-code font-bold text-slate-500">${escapeHtml(m.memoNumber)}</span>
+                ${badgeHtml}
+              </div>
+
+              <h3 class="text-sm font-extrabold text-slate-900 leading-snug line-clamp-2">${escapeHtml(m.title)}</h3>
+              <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-500">
+                <span class="font-semibold text-[#154652]">${escapeHtml(m.outlet)}</span>
+                <span>•</span>
+                <span>Oleh ${escapeHtml(m.requester)}</span>
+              </div>
+
+              <!-- Mini Progress Approval -->
+              <div class="mt-3 pt-2.5 border-t border-slate-100 space-y-1.5">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-semibold text-slate-600">
+                    ${st === 'READY_IT' ? 'Semua pihak sudah menyetujui' : st === 'EXECUTED' ? 'Sudah dieksekusi oleh Tim IT' : `Belum approve: <strong class="text-amber-700">${escapeHtml(pendingNames.join(', ') || '-')}</strong>`}
+                  </span>
+                  <span class="font-mono-code font-bold text-slate-700">${pct}%</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                  <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      renderMemoDetailPanel();
+      refreshIcons();
+    };
+
+    function renderMemoDetailPanel() {
+      const panel = document.getElementById('memoDetailPanel');
+      if (!panel) return;
+
+      const memo = memoList.find(m => m.id === selectedMemoId) || memoList[0];
+      if (!memo) {
+        panel.innerHTML = `
+          <div class="p-12 text-center space-y-2">
+            <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+              <i data-lucide="file-text" class="w-5 h-5"></i>
+            </div>
+            <div class="text-xs font-bold text-slate-700">Belum Ada Pengajuan In-Memo</div>
+            <p class="text-[11px] text-slate-400 max-w-sm mx-auto leading-relaxed">
+              Database Google Sheets untuk In-Memo saat ini masih kosong (0 pengajuan). Data akan muncul otomatis setelah ada pengajuan dari divisi terkait.
+            </p>
+          </div>`;
+        refreshIcons();
+        return;
+      }
+
+      const st = getMemoComputedState(memo);
+      const approvers = memo.approvers || [];
+      const approvedCount = approvers.filter(a => String(a.status).toUpperCase() === 'APPROVED').length;
+      const pendingApprovers = approvers.filter(a => String(a.status).toUpperCase() === 'PENDING');
+
+      let bannerHtml = '';
+      if (st === 'READY_IT') {
+        bannerHtml = `
+          <div class="p-4 sm:px-6 bg-emerald-600 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-white"></i>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wider">100% Approved — Siap Dieksekusi IT</div>
+                <div class="text-[11px] text-emerald-100">Seluruh pihak telah menyetujui memo ini. Silakan eksekusi konfigurasi ke ESB POS.</div>
+              </div>
+            </div>
+            <button type="button" onclick="window.markMemoExecutedByIT('${memo.id}')"
+              class="h-9 px-4 rounded-xl bg-white hover:bg-emerald-50 text-emerald-900 text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 shadow-xs transition">
+              <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+              <span>Tandai Selesai Eksekusi IT</span>
+            </button>
+          </div>`;
+      } else if (st === 'EXECUTED') {
+        bannerHtml = `
+          <div class="p-4 sm:px-6 bg-[#154652] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
+                <i data-lucide="shield-check" class="w-5 h-5 text-[#E5C687]"></i>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wider text-[#E5C687]">Selesai Dieksekusi di Sistem ESB</div>
+                <div class="text-[11px] text-slate-200">Dieksekusi oleh <strong>${escapeHtml(memo.itExecutedBy || 'Tim IT')}</strong> pada ${escapeHtml(memo.itExecutedAt || '-')}</div>
+              </div>
+            </div>
+            <button type="button" onclick="window.switchView('esb')"
+              class="h-8 px-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold shrink-0 transition">
+              Cek Master ESB →
+            </button>
+          </div>`;
+      } else {
+        const whoPending = pendingApprovers.map(a => `${a.name} (${a.role})`).join(', ');
+        bannerHtml = `
+          <div class="p-4 sm:px-6 bg-amber-50 border-b border-amber-200/80 flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="hourglass" class="w-4 h-4"></i>
+            </div>
+            <div class="space-y-0.5">
+              <div class="text-xs font-extrabold text-amber-900">Menunggu Persetujuan (${approvedCount} dari ${approvers.length} Selesai)</div>
+              <div class="text-[11px] text-amber-800 leading-relaxed">
+                Belum melakukan approval: <strong>${escapeHtml(whoPending || '-')}</strong>. Eksekusi IT terbuka otomatis setelah semua approver menyetujui.
+              </div>
+            </div>
+          </div>`;
+      }
+
+      const timelineHtml = approvers.map((appItem, idx) => {
+        const isApp = String(appItem.status).toUpperCase() === 'APPROVED';
+        const isRej = String(appItem.status).toUpperCase() === 'REJECTED';
+        const isLast = idx === approvers.length - 1;
+
+        let dotClass = 'bg-amber-100 text-amber-700 border-amber-300';
+        let iconName = 'clock';
+        let statusBadge = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">BELUM APPROVE</span>`;
+        if (isApp) {
+          dotClass = 'bg-emerald-600 text-white border-emerald-600';
+          iconName = 'check';
+          statusBadge = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">APPROVED</span>`;
+        } else if (isRej) {
+          dotClass = 'bg-rose-600 text-white border-rose-600';
+          iconName = 'x';
+          statusBadge = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-rose-100 text-rose-800">DITOLAK</span>`;
+        }
+
+        return `
+          <div class="relative flex gap-3.5 ${isLast ? '' : 'pb-5'}">
+            ${isLast ? '' : `<div class="absolute left-4 top-8 bottom-0 w-[2px] ${isApp ? 'bg-emerald-300' : 'bg-slate-200'}"></div>`}
+            <div class="w-8 h-8 rounded-full border-2 ${dotClass} flex items-center justify-center shrink-0 z-10">
+              <i data-lucide="${iconName}" class="w-3.5 h-3.5"></i>
+            </div>
+
+            <div class="flex-1 rounded-xl border ${isApp ? 'border-emerald-200/80 bg-emerald-50/30' : 'border-slate-200 bg-white'} p-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-extrabold text-slate-900">${escapeHtml(appItem.name)}</div>
+                  <div class="text-[11px] font-medium text-slate-500">Tahap ${idx + 1} • ${escapeHtml(appItem.role)}</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  ${statusBadge}
+                  ${!memo.itExecuted ? `
+                    <button type="button" onclick="window.toggleApproverStatus('${memo.id}', ${idx})"
+                      class="h-7 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-bold text-slate-700 transition"
+                      title="Ubah status approval tahap ini">
+                      ${isApp ? 'Batalkan' : 'Setujui (Approve)'}
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+
+              ${appItem.approvedAt ? `<div class="mt-1.5 text-[11px] font-mono-code text-emerald-700">✓ Disetujui pada ${escapeHtml(appItem.approvedAt)}</div>` : ''}
+              ${appItem.note ? `<div class="mt-1 text-[11px] text-slate-600 italic">"${escapeHtml(appItem.note)}"</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const formattedDetails = escapeHtml(memo.details || '-').replace(/\n/g, '<br>');
+
+      panel.innerHTML = `
+        ${bannerHtml}
+
+        <!-- DOCUMENT HEADER PREVIEW -->
+        <div class="p-6 space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-slate-200">
+            <div class="flex items-start gap-3.5">
+              <img src="kgi@3x.png" alt="Collega Group" class="h-12 w-auto object-contain shrink-0" onerror="this.style.display='none'">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-[11px] font-mono-code font-bold text-[#154652] bg-[#154652]/10 px-2 py-0.5 rounded">${escapeHtml(memo.memoNumber)}</span>
+                  <span class="text-[11px] font-semibold text-slate-500">${escapeHtml(memo.category)}</span>
+                </div>
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">${escapeHtml(memo.title)}</h2>
+                <p class="text-xs text-slate-500">Diajukan oleh <strong class="text-slate-800">${escapeHtml(memo.requester)}</strong> (${escapeHtml(memo.division)}) • ${escapeHtml(memo.createdAt)}</p>
+              </div>
+            </div>
+
+            <button type="button" onclick="window.deleteMemoItem('${memo.id}')"
+              class="self-start h-8 px-2.5 rounded-lg border border-slate-200 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-400 text-xs font-semibold inline-flex items-center gap-1 transition"
+              title="Hapus Memo">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- METADATA GRID -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+              <span class="block text-[10px] font-mono-code uppercase text-slate-400">Target Outlet / Cabang</span>
+              <span class="mt-0.5 block font-bold text-slate-900">${escapeHtml(memo.outlet)}</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+              <span class="block text-[10px] font-mono-code uppercase text-slate-400">Tanggal Efektif Berlaku</span>
+              <span class="mt-0.5 block font-bold text-[#154652]">${formatTanggalIndo(memo.effectiveDate)}</span>
+            </div>
+            <div class="sm:col-span-2 p-3.5 rounded-xl bg-teal-50/40 border border-teal-200/60">
+              <span class="block text-[10px] font-mono-code uppercase text-[#154652]">Ringkasan Parameter ESB</span>
+              <span class="mt-0.5 block font-bold text-slate-900">${escapeHtml(memo.summary || '-')}</span>
+            </div>
+          </div>
+
+          <!-- ISI INSTRUKSI MEMO -->
+          <div class="space-y-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Isi & Instruksi Teknis Memo</h3>
+            <div class="p-4 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 leading-relaxed">
+              ${formattedDetails}
+            </div>
+          </div>
+
+          <!-- TIMELINE TAHAPAN APPROVAL -->
+          <div class="space-y-3 pt-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Alur & Tahapan Approval Manajemen</h3>
+              <span class="text-[11px] font-mono-code font-bold text-slate-600">${approvedCount}/${approvers.length} Disetujui</span>
+            </div>
+            <div class="pt-1">
+              ${timelineHtml}
+            </div>
+          </div>
+
+          <!-- FOOTER ACTION FOR IT -->
+          <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <button type="button" onclick="window.switchView('esb')"
+              class="h-9 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-800 inline-flex items-center gap-1.5 transition">
+              <i data-lucide="database" class="w-3.5 h-3.5 text-[#154652]"></i>
+              <span>Buka Workspace Master ESB</span>
+            </button>
+
+            ${st === 'READY_IT' ? `
+              <button type="button" onclick="window.markMemoExecutedByIT('${memo.id}')"
+                class="h-9 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold inline-flex items-center gap-2 shadow-sm transition">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                <span>Eksekusi & Selesaikan Memo</span>
+              </button>
+            ` : st === 'EXECUTED' ? `
+              <button type="button" data-outlet="${escapeHtml(memo.outlet)}" onclick="window.openNewItActivity(this.dataset.outlet)"
+                class="h-9 px-4 rounded-xl bg-[#154652] hover:bg-[#0E323B] text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
+                <i data-lucide="file-plus" class="w-3.5 h-3.5 text-[#E5C687]"></i>
+                <span>Catat ke Report Pekerjaan IT</span>
+              </button>
+            ` : `
+              <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl">
+                Menunggu seluruh approver selesai sebelum eksekusi IT
+              </span>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    window.toggleApproverStatus = async function(memoId, approverIdx) {
+      const memo = memoList.find(m => m.id === memoId);
+      if (!memo || !memo.approvers || !memo.approvers[approverIdx]) return;
+
+      const updatedApprovers = memo.approvers.map((a, idx) => {
+        if (idx !== approverIdx) return a;
+        const nextApproved = String(a.status).toUpperCase() !== 'APPROVED';
+        const nowStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) +
+          ' • ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        return {
+          ...a,
+          status: nextApproved ? 'APPROVED' : 'PENDING',
+          approvedAt: nextApproved ? nowStr : '',
+          note: nextApproved ? (a.note || 'Disetujui.') : ''
+        };
+      });
+
+      await update(ref(rtdb, `portal_in_memos/${memoId}`), {
+        approvers: updatedApprovers,
+        itExecuted: false
+      });
+    };
+
+    window.markMemoExecutedByIT = async function(memoId) {
+      const memo = memoList.find(m => m.id === memoId);
+      if (!memo) return;
+      if (!confirm(`Konfirmasi bahwa memo "${memo.memoNumber}" sudah selesai dikonfigurasi di sistem ESB POS?`)) return;
+
+      const executorName = document.getElementById('sbUserName')?.textContent || 'Rahman Ramadhan (IT)';
+      const nowStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) +
+        ' • ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+      await update(ref(rtdb, `portal_in_memos/${memoId}`), {
+        itExecuted: true,
+        itExecutedAt: nowStr,
+        itExecutedBy: executorName
+      });
+    };
+
+    window.openNewMemoModal = function() {
+      const randNum = String(memoList.length + 16).padStart(3, '0');
+      document.getElementById('newMemoNumber').value = `IM/MKT/2026/12/${randNum}`;
+      document.getElementById('newMemoRequester').value = '';
+      document.getElementById('newMemoOutlet').value = '';
+      document.getElementById('newMemoTitle').value = '';
+      document.getElementById('newMemoEffectiveDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('newMemoSummary').value = '';
+      document.getElementById('newMemoDetails').value = '';
+      document.getElementById('newMemoModal').classList.remove('hidden');
+    };
+
+    window.closeNewMemoModal = function() {
+      document.getElementById('newMemoModal').classList.add('hidden');
+    };
+
+    window.handleSaveNewMemo = async function(e) {
+      e.preventDefault();
+      const rawApprovers = document.getElementById('newMemoApprovers').value.split(',').map(s => s.trim()).filter(Boolean);
+      const approvers = rawApprovers.map((item, idx) => {
+        const match = item.match(/^(.+?)\s*\((.+?)\)$/);
+        return {
+          step: idx + 1,
+          name: match ? match[1].trim() : item,
+          role: match ? match[2].trim() : `Approver Tahap ${idx + 1}`,
+          status: 'PENDING',
+          approvedAt: '',
+          note: ''
+        };
+      });
+
+      const id = 'MEMO-' + Date.now();
+      const now = new Date();
+      const createdAt = now.toISOString().slice(0, 10) + ' ' + now.toTimeString().slice(0, 5);
+      const reqStr = document.getElementById('newMemoRequester').value.trim();
+
+      const memoObj = {
+        id,
+        memoNumber: document.getElementById('newMemoNumber').value.trim(),
+        createdAt,
+        effectiveDate: document.getElementById('newMemoEffectiveDate').value,
+        division: reqStr.toLowerCase().includes('bd') ? 'Business Development' : 'Marketing & Promo',
+        requester: reqStr,
+        category: document.getElementById('newMemoCategory').value,
+        outlet: document.getElementById('newMemoOutlet').value.trim(),
+        title: document.getElementById('newMemoTitle').value.trim(),
+        summary: document.getElementById('newMemoSummary').value.trim(),
+        details: document.getElementById('newMemoDetails').value.trim(),
+        itExecuted: false,
+        itExecutedAt: '',
+        itExecutedBy: '',
+        approvers
+      };
+
+      await set(ref(rtdb, `portal_in_memos/${id}`), memoObj);
+      selectedMemoId = id;
+      window.closeNewMemoModal();
+    };
+
+    window.deleteMemoItem = async function(memoId) {
+      if (!confirm('Hapus pengajuan In-Memo ini dari daftar?')) return;
+      await remove(ref(rtdb, `portal_in_memos/${memoId}`));
+      if (selectedMemoId === memoId) selectedMemoId = null;
+    };
+
+    window.syncMemosFromAppsScript = async function(notifyUser = false) {
+      const url = getSavedAppsScriptUrl();
+      if (!url) {
+        if (notifyUser) alert('URL Apps Script belum dipasang.');
+        return;
+      }
+      try {
+        const res = await fetch(`${url}?action=getMemos`);
+        const json = await res.json();
+        if (json.status === 'success' && Array.isArray(json.memos)) {
+          const sheetMap = {};
+          for (const m of json.memos) {
+            if (m.id) sheetMap[m.id] = m;
+          }
+          await set(REF_MEMOS, Object.keys(sheetMap).length > 0 ? sheetMap : null);
+          if (notifyUser) {
+            alert(json.memos.length === 0
+              ? 'Sinkronisasi selesai: Sheet In-Memo masih kosong (0 data).'
+              : `Berhasil menyinkronkan ${json.memos.length} memo dari Google Sheets.`);
+          }
+        } else if (notifyUser) {
+          alert('Sheet In-Memo masih kosong atau belum mengembalikan daftar memo.');
+        }
+      } catch (err) {
+        if (notifyUser) alert('Gagal mengambil data dari Google Sheets: ' + err.message);
+      }
+    };
+
+    // =========================================================================
+    // 11. INITIALIZE ON LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      checkUserSession();
+
+      const now = new Date();
+      document.getElementById('headerDate').textContent = now.toLocaleDateString('id-ID', {
+        weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+      });
+
+      const datalist = document.getElementById('outletSuggestions');
+      datalist.innerHTML = businessUnits.map(u => `<option value="${u.name}">`).join('') +
+        `<option value="All Outlet Gulapadi & Collega Coffee">`;
+
+      applyAppsScriptUrl(getSavedAppsScriptUrl());
+      syncInputsFromState();
+      renderDraftPhotos();
+      initRealtimeCloud();
+      window.syncMemosFromAppsScript(false);
+      refreshIcons();
+    });
+  </script>
+</body>
+</html>

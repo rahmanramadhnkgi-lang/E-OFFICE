@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — Collega Group Enterprise Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --obsidian: #0B161E;
+      --teal-deep: #154652;
+      --gold-warm: #E5C687;
+      --canvas: #F8FAFC;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--canvas);
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+
+    .brand-panel {
+      background: linear-gradient(155deg, #09141A 0%, #102B33 55%, #154652 100%);
+    }
+
+    .grid-subtle {
+      background-image: linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    .right-photo-panel {
+      background-image: linear-gradient(
+          135deg,
+          rgba(11, 22, 30, 0.18) 0%,
+          rgba(21, 70, 82, 0.14) 100%
+        ),
+        url('KGILOGO.PNG');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #154652;
+      background-color: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 0 0 3px rgba(21, 70, 82, 0.16);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex bg-slate-50">
+
+  <div class="flex-1 flex flex-col lg:flex-row min-h-screen">
+
+    <!-- PANEL KIRI -->
+    <div class="hidden lg:flex lg:w-5/12 xl:w-1/2 brand-panel text-white p-12 flex-col justify-between relative overflow-hidden">
+      <div class="absolute inset-0 grid-subtle pointer-events-none"></div>
+
+      <div class="relative z-10 flex items-center justify-between">
+        <a href="index.html" class="bg-white/95 backdrop-blur-xs px-5 py-3.5 rounded-2xl shadow-lg border border-white/20 inline-flex items-center gap-4 no-underline">
+          <img src="kgi@3x.png" alt="Collega Group Logo" class="h-14 w-auto object-contain"
+               onerror="this.style.display='none'; document.getElementById('fallbackLogoLeft').classList.remove('hidden');">
+          <div id="fallbackLogoLeft" class="hidden flex items-center gap-3">
+            <svg class="w-11 h-11" viewBox="0 0 100 100" fill="none">
+              <circle cx="50" cy="50" r="42" stroke="#E5C687" stroke-width="10"/>
+              <path d="M74 34A26 26 0 1 0 74 66" stroke="#E5C687" stroke-width="10" stroke-linecap="round"/>
+              <path d="M68 42A14 14 0 1 0 68 58" stroke="#E5C687" stroke-width="10" stroke-linecap="round"/>
+            </svg>
+            <div>
+              <span class="font-extrabold text-base tracking-[0.15em] text-[#154652] block leading-none">COLLEGA</span>
+              <span class="text-xs font-semibold text-[#154652] block mt-1">Group</span>
+            </div>
+          </div>
+          <div class="h-10 w-[1px] bg-slate-200"></div>
+          <div class="leading-tight">
+            <span class="block text-[11px] font-extrabold text-[#154652] uppercase tracking-wider">PT. Kolega Grup Indonesia</span>
+            <span class="block text-[11px] text-slate-500 mt-0.5">Internal Enterprise Portal</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="relative z-10 space-y-6 max-w-lg">
+        <div id="leftDivisionBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-[#E5C687]">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          <span>ESB POS • ERP • Operations</span>
+        </div>
+
+        <h1 id="leftDivisionTitle" class="text-3xl xl:text-4xl font-extrabold tracking-tight leading-tight text-white">
+          E-OFFICE
+        </h1>
+
+        <p id="leftDivisionDesc" class="text-sm text-slate-300 leading-relaxed">
+          Kelola pengajuan In-Memo menu & promosi outlet, ekspansi kemitraan Business Development, serta pelaporan infrastruktur cabang dalam satu portal terintegrasi.
+        </p>
+
+        <div class="grid grid-cols-2 gap-3 pt-2">
+          <div class="bg-white/5 border border-white/10 rounded-xl p-3.5">
+            <span class="text-xs font-mono-code font-bold text-[#E5C687] block">14 OUTLET</span>
+            <span class="text-xs text-slate-300 mt-1 block">Bandung, Priangan Timur & Jawa Timur</span>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-xl p-3.5">
+            <span class="text-xs font-mono-code font-bold text-teal-300 block">AUTO-SYNC</span>
+            <span class="text-xs text-slate-300 mt-1 block">Terhubung dengan Google Sheets & Cloud</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative z-10 flex items-center justify-between text-xs text-slate-400 border-t border-white/10 pt-5">
+        <span>© 2026 PT. Kolega Grup Indonesia</span>
+        <span class="font-mono-code text-[11px] text-slate-400">Enterprise Portal</span>
+      </div>
+    </div>
+
+    <!-- PANEL KANAN -->
+    <div class="flex-1 flex flex-col justify-center items-center px-4 sm:px-8 py-10 right-photo-panel relative">
+      <div class="w-full max-w-md space-y-5 relative z-10">
+
+        <div class="flex items-center justify-between">
+          <a href="index.html" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900 hover:text-[#154652] bg-white/75 backdrop-blur-xs px-3 py-1.5 rounded-full border border-white/70 shadow-xs transition no-underline">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+            <span>Kembali ke Pilihan Divisi</span>
+          </a>
+          <span id="divisionPillRight" class="text-[11px] font-mono-code font-bold px-3 py-1.5 rounded-full bg-white/80 backdrop-blur-xs text-[#154652] border border-white/70 shadow-xs uppercase">
+            PORTAL INTERNAL
+          </span>
+        </div>
+
+        <div class="lg:hidden flex flex-col items-center text-center pb-1">
+          <div class="bg-white/75 backdrop-blur-xs px-4 py-2.5 rounded-2xl shadow-md border border-white/70 inline-flex flex-col items-center">
+            <img src="kgi@3x.png" alt="Collega Group Logo" class="h-12 w-auto object-contain mb-1" onerror="this.style.display='none'">
+            <span class="text-[11px] font-bold text-[#154652]">Collega Group Enterprise Portal</span>
+          </div>
+        </div>
+
+        <div class="bg-white/65 backdrop-blur-[3px] border border-white/75 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
+          <div class="flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <h2 id="loginHeading" class="text-2xl font-extrabold text-slate-950 tracking-tight">Masuk ke Portal</h2>
+              <p id="loginSubheading" class="text-xs sm:text-sm font-medium text-slate-700">
+                Gunakan kredensial internal Anda untuk mengakses dashboard divisi.
+              </p>
+            </div>
+            <img src="kgi@3x.png" alt="Collega Group" class="hidden lg:block h-11 w-auto object-contain shrink-0" onerror="this.style.display='none'">
+          </div>
+
+          <div id="loginAlert" class="hidden p-3 rounded-xl text-xs font-semibold border"></div>
+
+          <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="loginDivision" class="block text-xs font-bold text-slate-900">Divisi / Dashboard Tujuan</label>
+                <span id="divisionLockBadge" class="hidden inline-flex items-center gap-1 text-[10px] font-mono-code font-bold text-[#154652] bg-white/85 px-2 py-0.5 rounded-full border border-slate-300/80">
+                  <i data-lucide="lock" class="w-2.5 h-2.5"></i>
+                  <span>TERKUNCI</span>
+                </span>
+              </div>
+              <div class="relative">
+                <i data-lucide="layers" class="w-4 h-4 text-slate-600 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <select id="loginDivision" onchange="syncDivisionUI(this.value, isDivisionLocked)"
+                  class="w-full text-sm font-semibold border border-white/80 rounded-xl pl-10 pr-3.5 py-2.5 bg-white/75 text-slate-900 transition">
+                  <option value="marketing">Divisi Marketing (Dashboard Marketing & In-Memo)</option>
+                  <option value="bd">Divisi Business Development (Dashboard Ekspansi & B2B)</option>
+                  <option value="it">Divisi IT Operations (Super Admin)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="loginUser" class="block text-xs font-bold text-slate-900 mb-1.5">Username atau Email Kantor</label>
+              <div class="relative">
+                <i data-lucide="user" class="w-4 h-4 text-slate-600 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="loginUser" required autocomplete="username" placeholder="username atau nama@kolegagrup.com"
+                  class="w-full text-sm border border-white/80 rounded-xl pl-10 pr-3.5 py-2.5 bg-white/75 text-slate-950 placeholder-slate-500 transition">
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="loginPass" class="block text-xs font-bold text-slate-900">Kata Sandi</label>
+                <button type="button" onclick="showForgotHint()" class="text-[11px] font-bold text-[#154652] hover:underline">
+                  Lupa kata sandi?
+                </button>
+              </div>
+              <div class="relative">
+                <i data-lucide="lock" class="w-4 h-4 text-slate-600 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="password" id="loginPass" required autocomplete="current-password" placeholder="Masukkan kata sandi"
+                  class="w-full text-sm border border-white/80 rounded-xl pl-10 pr-10 py-2.5 bg-white/75 text-slate-950 placeholder-slate-500 transition">
+                <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-900 p-1" title="Tampilkan/Sembunyikan">
+                  <i id="eyeIcon" data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-0.5">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input type="checkbox" id="rememberMe" checked class="w-4 h-4 rounded border-slate-400 text-[#154652] focus:ring-[#154652]">
+                <span class="text-xs font-semibold text-slate-800">Ingat sesi di perangkat ini</span>
+              </label>
+            </div>
+
+            <button type="submit" id="btnLogin"
+              class="w-full bg-[#154652] hover:bg-[#0f343d] text-white font-bold text-xs sm:text-sm py-3 px-4 rounded-xl inline-flex items-center justify-center gap-2 shadow-md transition">
+              <span id="btnLoginLabel">Masuk ke Dashboard</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </form>
+        </div>
+
+        <div class="text-center">
+          <span class="inline-block text-[11px] font-semibold text-slate-900 bg-white/70 backdrop-blur-xs px-3.5 py-1 rounded-full border border-white/70 shadow-xs">
+            Akses terbatas untuk karyawan internal PT. Kolega Grup Indonesia.
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_EXEC_URL = "https://script.google.com/macros/s/AKfycbylOtt0Xj28jJrcxi6NO7HYtQ7M3Lt98w9Y5uYxdsodb3Za9Vd07WgdCxq5uWqnGoCfvw/exec";
+    const STORAGE_KEY_URL = "kgi_esb_appscript_url";
+    let isDivisionLocked = false;
+    let lockedTargetDivision = "";
+
+    if (APPS_SCRIPT_EXEC_URL && !localStorage.getItem(STORAGE_KEY_URL)) {
+      localStorage.setItem(STORAGE_KEY_URL, APPS_SCRIPT_EXEC_URL);
+    }
+
+    const DIVISION_CONFIG = {
+      marketing: {
+        label: "Divisi Marketing",
+        pill: "DIVISI MARKETING",
+        heading: "Login Divisi Marketing",
+        subheading: "Masuk untuk membuka Dashboard Marketing & Form Pengajuan In-Memo.",
+        leftBadge: "Marketing • In-Memo Menu & Promo",
+        leftTitle: "Dashboard Pengajuan Menu, Bundling & Kampanye Outlet",
+        leftDesc: "Ajukan penambahan menu satuan, paket bundling, serta program promosi outlet dengan alur otorisasi berjenjang dan direktori 14 cabang aktif.",
+        btnLabel: "Masuk ke Dashboard Marketing",
+        redirect: "esb.html"
+      },
+      bd: {
+        label: "Divisi Business Development",
+        pill: "DIVISI BD",
+        heading: "Login Divisi Business Development",
+        subheading: "Masuk untuk membuka Dashboard Ekspansi, Pre-Opening, Event & Kemitraan B2B.",
+        leftBadge: "Business Development • Expansion & B2B",
+        leftTitle: "Dashboard Ekspansi Cabang, Kemitraan & Big Order",
+        leftDesc: "Kelola pengajuan pembukaan outlet baru (Pre-Opening), kerja sama event corporate, serta pemetaan 14 entitas bisnis PT. Kolega Grup Indonesia.",
+        btnLabel: "Masuk ke Dashboard BD",
+        redirect: "bd.html"
+      },
+      it: {
+        label: "Divisi IT Operations (Super Admin)",
+        pill: "SUPER ADMIN IT",
+        heading: "Login Super Admin IT",
+        subheading: "Masuk untuk mengelola Command Center IT, Konfigurasi ESB & Manajemen Akun Divisi.",
+        leftBadge: "Super Admin • IT Operations • Access Control",
+        leftTitle: "E-OFFICE",
+        leftDesc: "Pusat kendali master data ESB POS, ESB Order, dokumentasi pekerjaan teknis lapangan, dan pembuatan akun akses divisi Marketing & BD.",
+        btnLabel: "Masuk ke Dashboard IT",
+        redirect: "dashboard.html"
+      }
+    };
+
+    const SUPER_ADMIN_ACCOUNT = {
+      username: 'rahman',
+      email: 'rahman@kolegagrup.com',
+      password: 'kgi2026',
+      name: 'Rahman Ramadhan',
+      role: 'Super Admin • IT Support',
+      division: 'it',
+      superAdmin: true
+    };
+
+    function refreshIcons() {
+      if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+    }
+
+    function resolveUserDivision(userData) {
+      const uname = (userData.username || '').toString().trim().toLowerCase();
+      if (uname === 'rahman') return 'it';
+
+      const rawDiv = (userData.division || '').toString().trim().toLowerCase();
+      if (['marketing', 'bd', 'it'].includes(rawDiv)) return rawDiv;
+
+      const roleText = (userData.role || '').toString().toLowerCase();
+      if (roleText.includes('marketing') || roleText.includes('promo')) return 'marketing';
+      if (roleText.includes('business') || roleText.includes('bd') || roleText.includes('development')) return 'bd';
+      if (roleText.includes('it') || roleText.includes('super admin') || roleText.includes('support')) return 'it';
+      return '';
+    }
+
+    function syncDivisionUI(divKey, lockDropdown = false) {
+      const safeKey = DIVISION_CONFIG[divKey] ? divKey : 'marketing';
+      const cfg = DIVISION_CONFIG[safeKey];
+      const selectEl = document.getElementById('loginDivision');
+      const lockBadge = document.getElementById('divisionLockBadge');
+
+      isDivisionLocked = lockDropdown;
+      if (lockDropdown) {
+        lockedTargetDivision = safeKey;
+        Array.from(selectEl.options).forEach(opt => {
+          if (opt.value !== safeKey) opt.remove();
+        });
+      }
+
+      selectEl.value = safeKey;
+      selectEl.disabled = lockDropdown;
+
+      if (lockDropdown) {
+        selectEl.classList.add('bg-slate-200/80', 'text-slate-700', 'cursor-not-allowed', 'opacity-90');
+        lockBadge.classList.remove('hidden');
+      } else {
+        selectEl.classList.remove('bg-slate-200/80', 'text-slate-700', 'cursor-not-allowed', 'opacity-90');
+        lockBadge.classList.add('hidden');
+      }
+
+      document.getElementById('divisionPillRight').textContent = cfg.pill;
+      document.getElementById('loginHeading').textContent = cfg.heading;
+      document.getElementById('loginSubheading').textContent = cfg.subheading;
+      document.getElementById('btnLoginLabel').textContent = cfg.btnLabel;
+      document.getElementById('leftDivisionBadge').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span>${cfg.leftBadge}</span>`;
+      document.getElementById('leftDivisionTitle').textContent = cfg.leftTitle;
+      document.getElementById('leftDivisionDesc').textContent = cfg.leftDesc;
+    }
+
+    function togglePasswordVisibility() {
+      const passInput = document.getElementById('loginPass');
+      const eyeIcon = document.getElementById('eyeIcon');
+      const isHidden = passInput.type === 'password';
+      passInput.type = isHidden ? 'text' : 'password';
+      eyeIcon.setAttribute('data-lucide', isHidden ? 'eye-off' : 'eye');
+      refreshIcons();
+    }
+
+    function showLoginAlert(message, isSuccess = false) {
+      const box = document.getElementById('loginAlert');
+      box.textContent = message;
+      box.className = `p-3 rounded-xl text-xs font-semibold border ${
+        isSuccess ? 'bg-emerald-50/90 text-emerald-900 border-emerald-200' : 'bg-red-50/90 text-red-800 border-red-200'
+      }`;
+      box.classList.remove('hidden');
+    }
+    function showForgotHint() {
+      showLoginAlert('Silakan hubungi Rahman Ramadhan (Super Admin IT) untuk pembuatan atau reset akun.', false);
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const divKey = lockedTargetDivision || document.getElementById('loginDivision').value || 'marketing';
+      const cfg = DIVISION_CONFIG[divKey] || DIVISION_CONFIG.marketing;
+      const userInput = document.getElementById('loginUser').value.trim();
+      const passInput = document.getElementById('loginPass').value;
+      const remember = document.getElementById('rememberMe').checked;
+      const btn = document.getElementById('btnLogin');
+
+      btn.disabled = true;
+      btn.innerHTML = '<span>Memverifikasi Akun...</span>';
+
+      try {
+        let userData = null;
+        const activeScriptUrl = localStorage.getItem(STORAGE_KEY_URL) || APPS_SCRIPT_EXEC_URL;
+
+        const isSuperAdminMatch =
+          (userInput.toLowerCase() === SUPER_ADMIN_ACCOUNT.username ||
+           userInput.toLowerCase() === SUPER_ADMIN_ACCOUNT.email) &&
+          passInput === SUPER_ADMIN_ACCOUNT.password;
+
+        if (isSuperAdminMatch) {
+          userData = { ...SUPER_ADMIN_ACCOUNT };
+        } else if (activeScriptUrl && !activeScriptUrl.includes("PASTE_ID_DEPLOYMENT_ANDA")) {
+          const url = `${activeScriptUrl}?action=login&user=${encodeURIComponent(userInput)}&pass=${encodeURIComponent(passInput)}`;
+          const response = await fetch(url);
+          const result = await response.json();
+
+          if (result.status === 'success' && result.user) {
+            userData = result.user;
+            localStorage.setItem(STORAGE_KEY_URL, activeScriptUrl);
+          } else {
+            throw new Error(result.message || 'Username atau kata sandi salah, atau akun belum dibuat oleh Super Admin.');
+          }
+        } else {
+          throw new Error('URL Google Apps Script belum terhubung untuk memverifikasi akun divisi.');
+        }
+
+        const accountDivision = resolveUserDivision(userData);
+        const isSuperAdmin = Boolean(userData.superAdmin) || (userData.username || '').toLowerCase() === 'rahman';
+
+        if (!isSuperAdmin) {
+          if (divKey === 'it' || accountDivision === 'it') {
+            throw new Error('Akses ditolak: Hanya Super Admin (Rahman Ramadhan) yang dapat membuka dashboard IT.');
+          }
+          if (accountDivision && accountDivision !== divKey) {
+            const accountDivLabel = (DIVISION_CONFIG[accountDivision] || { label: accountDivision.toUpperCase() }).label;
+            throw new Error(`Akses ditolak: Akun "${userData.name}" terdaftar untuk ${accountDivLabel}, bukan ${cfg.label}.`);
+          }
+        }
+
+        const finalDivision = isSuperAdmin ? divKey : (accountDivision || divKey);
+        const finalRedirect = (DIVISION_CONFIG[finalDivision] || cfg).redirect;
+
+        const sessionPayload = JSON.stringify({
+          username: userData.username,
+          name: userData.name,
+          role: isSuperAdmin ? 'Super Admin • IT Support' : (userData.role || cfg.label),
+          division: finalDivision,
+          superAdmin: isSuperAdmin,
+          lockIt: !isSuperAdmin,
+          locked: true,
+          loggedInAt: new Date().toISOString()
+        });
+
+        localStorage.removeItem('kgi_portal_session');
+        sessionStorage.removeItem('kgi_portal_session');
+
+        if (remember) {
+          localStorage.setItem('kgi_portal_session', sessionPayload);
+        } else {
+          sessionStorage.setItem('kgi_portal_session', sessionPayload);
+        }
+
+        showLoginAlert(`Selamat datang, ${userData.name}. Mengalihkan ke dashboard...`, true);
+        setTimeout(() => {
+          window.location.href = finalRedirect;
+        }, 500);
+
+      } catch (err) {
+        showLoginAlert(err.message, false);
+        btn.disabled = false;
+        btn.innerHTML = `<span id="btnLoginLabel">${cfg.btnLabel}</span><i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+        refreshIcons();
+      }
+    }
+
+    window.onload = () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('logout') === '1') {
+        localStorage.removeItem('kgi_portal_session');
+        sessionStorage.removeItem('kgi_portal_session');
+      }
+
+      const existingRaw = localStorage.getItem('kgi_portal_session') || sessionStorage.getItem('kgi_portal_session');
+      if (existingRaw && params.get('logout') !== '1') {
+        try {
+          const parsed = JSON.parse(existingRaw);
+          if (parsed && DIVISION_CONFIG[parsed.division]) {
+            window.location.replace(DIVISION_CONFIG[parsed.division].redirect);
+            return;
+          }
+        } catch (e) {}
+      }
+
+      const divParam = (params.get('divisi') || '').toLowerCase();
+      if (DIVISION_CONFIG[divParam]) {
+        syncDivisionUI(divParam, true);
+      } else {
+        syncDivisionUI('marketing', false);
+      }
+
+      refreshIcons();
+    };
+  </script>
+</body>
+</html>

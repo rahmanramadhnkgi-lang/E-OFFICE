@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Collega Group — Manajemen Akses Akun (Super Admin)</title>
+
+  <!-- GUARD AKSES: HANYA SUPER ADMIN (RAHMAN RAMADHAN) YANG BISA MEMBUKA HALAMAN INI -->
+  <script>
+    (function () {
+      const REDIRECT_MAP = {
+        marketing: 'esb.html?divisi=marketing&lock_it=1',
+        bd: 'bd.html?divisi=bd&lock_it=1'
+      };
+      const raw = localStorage.getItem('kgi_portal_session') || sessionStorage.getItem('kgi_portal_session');
+      if (!raw) {
+        window.location.replace('login.html?divisi=it');
+        return;
+      }
+      try {
+        const session = JSON.parse(raw);
+        const div = (session.division || '').toLowerCase();
+        const isSuperAdmin = Boolean(session.superAdmin) || (session.username || '').toLowerCase() === 'rahman';
+        if (!isSuperAdmin || div !== 'it') {
+          window.location.replace(REDIRECT_MAP[div] || 'login.html?divisi=it');
+        }
+      } catch (e) {
+        window.location.replace('login.html?divisi=it');
+      }
+    })();
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root { --brand-primary: #154652; --brand-hover: #0F353E; --border-hairline: #E4E4E7; --bg-subtle: #FAFAFA; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background-color: var(--bg-subtle); color: #18181B; margin: 0; -webkit-font-smoothing: antialiased; font-feature-settings: "cv02", "cv03", "cv04", "cv11"; }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+    .sb-link { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 8px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; color: #52525B; text-decoration: none; transition: background-color 0.15s ease, color 0.15s ease; }
+    .sb-link:hover { background-color: #F4F4F5; color: #18181B; }
+    .sb-link.active { background-color: #F0F5F6; color: #154652; font-weight: 600; }
+    .sb-link.active i { color: #154652; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #154652; box-shadow: 0 0 0 2px rgba(21, 70, 82, 0.12); }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #D4D4D8; border-radius: 99px; }
+  </style>
+</head>
+<body class="min-h-screen flex bg-[#FAFAFA] text-zinc-900">
+
+  <div id="mobileOverlay" onclick="window.toggleSidebar(false)" class="fixed inset-0 z-40 hidden bg-zinc-950/30 backdrop-blur-[1px] lg:hidden"></div>
+
+  <!-- SIDEBAR -->
+  <aside id="appSidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 shrink-0 bg-white border-r border-zinc-200 flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0">
+    <div class="flex flex-col flex-1 overflow-y-auto">
+      <div class="h-14 px-4 border-b border-zinc-200 flex items-center justify-between">
+        <a href="dashboard.html" class="flex items-center gap-2.5 cursor-pointer min-w-0 no-underline">
+          <img src="kgi@3x.png" alt="Collega Group" class="h-9 w-auto object-contain shrink-0" onerror="this.style.display='none'; document.getElementById('sbLogoText').classList.remove('hidden');">
+          <span id="sbLogoText" class="hidden font-bold text-sm tracking-tight text-[#154652]">COLLEGA</span>
+          <div class="h-4 w-[1px] bg-zinc-200 shrink-0"></div>
+          <span class="text-xs font-semibold text-zinc-600 truncate">Super Admin IT</span>
+        </a>
+        <button type="button" onclick="window.toggleSidebar(false)" class="lg:hidden p-1.5 rounded-md text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-3 space-y-5">
+        <div>
+          <div class="px-3 pb-1.5 text-[11px] font-medium text-zinc-400">Workspace Super Admin</div>
+          <nav class="space-y-0.5">
+            <a href="dashboard.html" class="sb-link">
+              <span class="flex items-center gap-2.5"><i data-lucide="layout-grid" class="w-4 h-4 text-zinc-400"></i><span>Ringkasan & Panduan</span></span>
+            </a>
+            <a href="esb.html" class="sb-link">
+              <span class="flex items-center gap-2.5"><i data-lucide="file-spreadsheet" class="w-4 h-4 text-zinc-400"></i><span>Marketing & In-Memo ESB</span></span>
+            </a>
+            <a href="bd.html" class="sb-link">
+              <span class="flex items-center gap-2.5"><i data-lucide="briefcase" class="w-4 h-4 text-zinc-400"></i><span>Business Development</span></span>
+            </a>
+            <a href="report.html" class="sb-link">
+              <span class="flex items-center gap-2.5"><i data-lucide="wrench" class="w-4 h-4 text-zinc-400"></i><span>Report Pekerjaan IT</span></span>
+              <span id="sidebarReportCount" class="text-[11px] font-mono-code text-zinc-500 bg-zinc-100 px-1.5 py-0.5 rounded">0</span>
+            </a>
+            <a href="users.html" class="sb-link active">
+              <span class="flex items-center gap-2.5"><i data-lucide="users" class="w-4 h-4"></i><span>Akses Akun Divisi</span></span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="pt-3 border-t border-zinc-100">
+          <div class="px-3 pb-1.5 text-[11px] font-medium text-zinc-400">Pintasan & Data</div>
+          <div class="space-y-0.5">
+            <a href="report.html?tab=form" class="sb-link">
+              <span class="flex items-center gap-2.5"><i data-lucide="plus" class="w-4 h-4 text-zinc-400"></i><span>Catat Pekerjaan IT</span></span>
+            </a>
+            <a href="report.html?tab=preview" class="sb-link">
+              <span class="flex items-center gap-2.5"><i data-lucide="file-text" class="w-4 h-4 text-zinc-400"></i><span>Pratinjau & Unduh PDF</span></span>
+            </a>
+            
+            <a href="index.html" class="sb-link">
+              <span class="flex items-center gap-2.5"><i data-lucide="home" class="w-4 h-4 text-zinc-400"></i><span>Halaman Depan (Divisi)</span></span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-3 border-t border-zinc-200 bg-zinc-50/70 space-y-2">
+      <div class="w-full px-2.5 py-1.5 rounded-md border border-zinc-200 bg-white flex items-center justify-between">
+        <span class="text-[11px] font-medium text-zinc-600">Firebase RTDB</span>
+        <span id="rtdbStatusBadge" class="inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-600">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>Menghubungkan</span>
+        </span>
+      </div>
+      <button type="button" onclick="window.openUrlConfigModal()" class="w-full text-left px-2.5 py-1.5 rounded-md border border-zinc-200 bg-white hover:bg-zinc-50 transition flex items-center justify-between">
+        <span class="text-[11px] font-medium text-zinc-600">Apps Script ESB</span>
+        <span id="sidebarConnBadge" class="inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-600">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>Offline</span>
+        </span>
+      </button>
+      <div class="flex items-center justify-between px-1 pt-1">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="sbUserAvatar" class="w-7 h-7 rounded-md bg-[#154652] text-white text-xs font-semibold flex items-center justify-center shrink-0">R</div>
+          <div class="min-w-0 leading-tight">
+            <div id="sbUserName" class="text-xs font-semibold text-zinc-900 truncate">Rahman Ramadhan</div>
+            <div id="sbUserRole" class="text-[11px] text-zinc-500 truncate">Super Admin • IT</div>
+          </div>
+        </div>
+        <button type="button" onclick="window.logoutPortal()" class="p-1.5 rounded-md text-zinc-400 hover:text-red-600 hover:bg-zinc-200/60 transition" title="Keluar">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="sticky top-0 z-30 h-14 bg-white border-b border-zinc-200 px-4 sm:px-8 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" onclick="window.toggleSidebar(true)" class="lg:hidden p-1.5 rounded-md border border-zinc-200 text-zinc-600 hover:bg-zinc-50">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+        <div class="flex items-center gap-2 text-xs truncate">
+          <span class="text-zinc-400 hidden sm:inline">PT. Kolega Grup Indonesia</span>
+          <span class="text-zinc-300 hidden sm:inline">/</span>
+          <span class="font-semibold text-zinc-900 truncate">Manajemen Akses Akun (Super Admin)</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono-code font-semibold px-2.5 py-1 rounded bg-[#154652]/10 text-[#154652] border border-[#154652]/20">
+          <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+          <span>SUPER ADMIN</span>
+        </span>
+        <span id="headerDate" class="hidden md:inline text-xs text-zinc-500 mr-2">-</span>
+        <a href="report.html?tab=form" class="h-8 px-3 rounded-md bg-[#154652] hover:bg-[#0F353E] text-white text-xs font-medium inline-flex items-center gap-1.5 transition no-underline">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Report IT Baru</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-7 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-200">
+        <div>
+          <h1 class="text-lg font-semibold text-zinc-900">Manajemen Akses Akun Divisi</h1>
+          <p class="text-xs text-zinc-500 mt-0.5">
+            Tambahkan akun akses khusus <strong>Marketing</strong> atau <strong>Business Development (BD)</strong>. Semua akun yang dibuat di sini otomatis terkunci dari seluruh form & menu IT.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.loadUsersFromServer()" class="h-8 px-3 rounded-md border border-zinc-300 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-700 inline-flex items-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Muat Ulang</span>
+          </button>
+          <button type="button" onclick="window.openUserModal()" class="h-8 px-3.5 rounded-md bg-[#154652] hover:bg-[#0F353E] text-white text-xs font-medium inline-flex items-center gap-1.5">
+            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i><span>Tambah Akun Marketing / BD</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KARTU INFO SUPER ADMIN -->
+      <div class="bg-[#154652]/5 border border-[#154652]/20 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-md bg-[#154652] text-[#E5C687] flex items-center justify-center shrink-0 mt-0.5">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="font-semibold text-zinc-900">Super Admin Aktif: Rahman Ramadhan (<code class="font-mono-code text-[#154652]">rahman</code>)</div>
+            <p class="text-zinc-600 mt-0.5">
+              Akun yang Anda tambahkan untuk <strong>Divisi Marketing</strong> hanya bisa membuka halaman In-Memo Marketing, dan akun <strong>Divisi BD</strong> hanya bisa membuka halaman Business Development. Form IT tertutup sepenuhnya.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-zinc-200 rounded-lg overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-zinc-200 bg-zinc-50/50 text-zinc-500 font-medium">
+                <th class="py-2.5 px-4">Nama Lengkap</th>
+                <th class="py-2.5 px-4">Username</th>
+                <th class="py-2.5 px-4">Email</th>
+                <th class="py-2.5 px-4">Hak Akses Divisi</th>
+                <th class="py-2.5 px-4">Pembatasan Form IT</th>
+                <th class="py-2.5 px-4">Status</th>
+                <th class="py-2.5 px-4 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody" class="divide-y divide-zinc-200 bg-white">
+              <tr><td colspan="7" class="py-8 text-center text-zinc-400">Memuat daftar akun...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL URL APPS SCRIPT -->
+  <div id="urlConfigModal" class="hidden fixed inset-0 z-50 bg-zinc-950/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-lg border border-zinc-200 shadow-lg w-full max-w-md overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-zinc-200 flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-zinc-900">URL Web App Google Apps Script</h3>
+        <button type="button" onclick="window.closeUrlConfigModal()" class="text-zinc-400 hover:text-zinc-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="window.saveAppsScriptUrl(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-zinc-700 mb-1.5">URL Deployment (/exec)</label>
+          <input type="url" id="appsScriptUrlInput" required placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full h-9 text-xs font-mono-code border border-zinc-300 rounded-md px-3 bg-white">
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="window.closeUrlConfigModal()" class="h-8 px-3.5 rounded-md border border-zinc-300 text-xs font-medium text-zinc-700 hover:bg-zinc-50">Batal</button>
+          <button type="submit" class="h-8 px-3.5 rounded-md bg-[#154652] hover:bg-[#0F353E] text-white text-xs font-medium">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT AKUN MARKETING ATAU BD -->
+  <div id="userAccountModal" class="hidden fixed inset-0 z-50 bg-zinc-950/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-lg border border-zinc-200 shadow-lg w-full max-w-md overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-zinc-200 flex items-center justify-between">
+        <h3 id="userModalTitle" class="text-sm font-semibold text-zinc-900">Tambah Akun Marketing / BD</h3>
+        <button type="button" onclick="window.closeUserModal()" class="text-zinc-400 hover:text-zinc-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="window.saveUserAccountForm(event)" class="p-5 space-y-3.5 text-xs">
+        <input type="hidden" id="userEditRowIndex">
+        <div>
+          <label class="block font-medium text-zinc-700 mb-1">Nama Lengkap *</label>
+          <input type="text" id="userFullName" required placeholder="Contoh: Nure" class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-medium text-zinc-700 mb-1">Username Login *</label>
+            <input type="text" id="userUsername" required placeholder="Contoh: nure" class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+          </div>
+          <div>
+            <label class="block font-medium text-zinc-700 mb-1">Kata Sandi *</label>
+            <input type="text" id="userPassword" required placeholder="kgi2026" class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+          </div>
+        </div>
+        <div>
+          <label class="block font-medium text-zinc-700 mb-1">Email Kantor *</label>
+          <input type="email" id="userEmail" required placeholder="nama@kolegagrup.com" class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-medium text-zinc-700 mb-1">Divisi Tujuan *</label>
+            <select id="userDivision" onchange="window.syncRolePreset(this.value)" class="w-full h-9 border border-zinc-300 rounded-md px-2.5 bg-white font-medium">
+              <option value="marketing">Divisi Marketing</option>
+              <option value="bd">Divisi Business Development (BD)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-medium text-zinc-700 mb-1">Status Akun</label>
+            <select id="userStatus" class="w-full h-9 border border-zinc-300 rounded-md px-2.5 bg-white">
+              <option value="AKTIF">AKTIF</option>
+              <option value="NONAKTIF">NONAKTIF</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-medium text-zinc-700 mb-1">Label Jabatan / Role</label>
+          <input type="text" id="userRole" required value="Marketing & Promo" class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+        </div>
+
+        <div class="p-2.5 rounded-md bg-amber-50 border border-amber-200 text-[11px] text-amber-900 flex items-center gap-2">
+          <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-700 shrink-0"></i>
+          <span>Akses form IT, Dashboard IT, dan Manajemen Akun otomatis dikunci untuk akun ini.</span>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-zinc-100">
+          <button type="button" onclick="window.closeUserModal()" class="h-8 px-3.5 rounded-md border border-zinc-300 font-medium text-zinc-700 hover:bg-zinc-50">Batal</button>
+          <button type="submit" id="btnSaveUser" class="h-8 px-3.5 rounded-md bg-[#154652] hover:bg-[#0F353E] text-white font-medium">Simpan Akun</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBnztHrxEMAAp-KxAHd-Tdb3SQ6p191tW8",
+      authDomain: "portal-report-f6ae9.firebaseapp.com",
+      databaseURL: "https://portal-report-f6ae9-default-rtdb.firebaseio.com",
+      projectId: "portal-report-f6ae9",
+      storageBucket: "portal-report-f6ae9.firebasestorage.app",
+      messagingSenderId: "141526538933",
+      appId: "1:141526538933:web:305fd584e9cc98895cbcfc",
+      measurementId: "G-SBYRV8HMJR"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const rtdb = getDatabase(app);
+    const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbylOtt0Xj28jJrcxi6NO7HYtQ7M3Lt98w9Y5uYxdsodb3Za9Vd07WgdCxq5uWqnGoCfvw/exec";
+    const STORAGE_KEY_URL = "kgi_esb_appscript_url";
+    if (!localStorage.getItem(STORAGE_KEY_URL)) localStorage.setItem(STORAGE_KEY_URL, DEFAULT_APPS_SCRIPT_URL);
+    let userAccounts = [];
+
+    function refreshIcons() { if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons(); }
+
+    function detectDivisionFromUser(u) {
+      if ((u.username || '').toLowerCase() === 'rahman') return 'it';
+      const explicit = (u.division || '').toLowerCase().trim();
+      if (['bd', 'marketing'].includes(explicit)) return explicit;
+      const role = (u.role || '').toLowerCase();
+      if (role.includes('bd') || role.includes('business')) return 'bd';
+      if (role.includes('marketing') || role.includes('promo')) return 'marketing';
+      return 'marketing';
+    }
+
+    window.toggleSidebar = function(open) {
+      document.getElementById('appSidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('mobileOverlay').classList.toggle('hidden', !open);
+    };
+
+    function checkUserSession() {
+      const raw = localStorage.getItem('kgi_portal_session') || sessionStorage.getItem('kgi_portal_session');
+      if (!raw) { window.location.href = 'login.html?divisi=it'; return; }
+      try {
+        const user = JSON.parse(raw);
+        const fullName = user.name || 'Rahman Ramadhan';
+        document.getElementById('sbUserName').textContent = fullName;
+        document.getElementById('sbUserRole').textContent = 'Super Admin • IT';
+        document.getElementById('sbUserAvatar').textContent = fullName.charAt(0).toUpperCase();
+      } catch (e) {}
+    }
+
+    window.logoutPortal = function() {
+      localStorage.removeItem('kgi_portal_session');
+      sessionStorage.removeItem('kgi_portal_session');
+      window.location.href = 'login.html?logout=1';
+    };
+
+    function getSavedAppsScriptUrl() { return localStorage.getItem(STORAGE_KEY_URL) || ""; }
+
+    function updateAppsScriptBadge() {
+      const badge = document.getElementById('sidebarConnBadge');
+      if (getSavedAppsScriptUrl().trim() !== "") {
+        badge.className = "inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-600";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Terhubung</span>`;
+      } else {
+        badge.className = "inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-600";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>Offline</span>`;
+      }
+    }
+
+    window.openUrlConfigModal = function() {
+      document.getElementById('appsScriptUrlInput').value = getSavedAppsScriptUrl();
+      document.getElementById('urlConfigModal').classList.remove('hidden');
+    };
+    window.closeUrlConfigModal = function() { document.getElementById('urlConfigModal').classList.add('hidden'); };
+    window.saveAppsScriptUrl = function(e) {
+      e.preventDefault();
+      localStorage.setItem(STORAGE_KEY_URL, document.getElementById('appsScriptUrlInput').value.trim());
+      updateAppsScriptBadge();
+      window.closeUrlConfigModal();
+      window.loadUsersFromServer();
+    };
+
+    window.syncRolePreset = function(divVal) {
+      const roleInput = document.getElementById('userRole');
+      if (divVal === 'bd') {
+        roleInput.value = 'Business Development';
+      } else {
+        roleInput.value = 'Marketing & Promo';
+      }
+    };
+
+    window.loadUsersFromServer = async function() {
+      const url = getSavedAppsScriptUrl();
+      const tbody = document.getElementById('usersTableBody');
+      if (!url) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-zinc-400">Pasang URL Apps Script terlebih dahulu untuk memuat daftar akun.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-zinc-500">Memuat data akun...</td></tr>`;
+      try {
+        const res = await fetch(`${url}?action=getUsers`);
+        const json = await res.json();
+        if (json.status === 'success') {
+          userAccounts = json.users || [];
+          renderUsersTable();
+        }
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-red-500">Gagal memuat data: ${e.message}</td></tr>`;
+      }
+    };
+
+    function renderUsersTable() {
+      const tbody = document.getElementById('usersTableBody');
+      const superAdminRow = `
+        <tr class="bg-[#154652]/[0.03]">
+          <td class="py-3 px-4 font-semibold text-zinc-900">Rahman Ramadhan</td>
+          <td class="py-3 px-4 font-mono-code text-zinc-700">rahman</td>
+          <td class="py-3 px-4 text-zinc-600">rahman@kolegagrup.com</td>
+          <td class="py-3 px-4">
+            <span class="text-[10px] font-mono-code font-bold px-2 py-0.5 rounded bg-[#154652] text-[#E5C687]">SUPER ADMIN • IT</span>
+          </td>
+          <td class="py-3 px-4 text-emerald-700 font-medium">Akses Penuh Semua Form</td>
+          <td class="py-3 px-4">
+            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>AKTIF</span>
+            </span>
+          </td>
+          <td class="py-3 px-4 text-right text-[11px] font-mono-code text-zinc-400">UTAMA</td>
+        </tr>
+      `;
+
+      const filteredUsers = userAccounts.filter(u => (u.username || '').toLowerCase() !== 'rahman');
+
+      const dynamicRows = filteredUsers.map(u => {
+        const active = String(u.status).toUpperCase() === 'AKTIF';
+        const div = detectDivisionFromUser(u);
+        const divBadge = div === 'bd'
+          ? `<span class="text-[10px] font-mono-code font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">DIVISI BD</span>`
+          : `<span class="text-[10px] font-mono-code font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">DIVISI MARKETING</span>`;
+
+        return `
+          <tr class="hover:bg-zinc-50/80">
+            <td class="py-3 px-4 font-medium text-zinc-900">${u.name}</td>
+            <td class="py-3 px-4 font-mono-code text-zinc-600">${u.username}</td>
+            <td class="py-3 px-4 text-zinc-600">${u.email}</td>
+            <td class="py-3 px-4">${divBadge}</td>
+            <td class="py-3 px-4">
+              <span class="inline-flex items-center gap-1 text-[11px] font-medium text-red-700 bg-red-50 border border-red-200 px-2 py-0.5 rounded">
+                <i data-lucide="lock" class="w-3 h-3"></i><span>Form IT Terkunci</span>
+              </span>
+            </td>
+            <td class="py-3 px-4">
+              <span class="inline-flex items-center gap-1.5 text-xs font-medium ${active ? 'text-emerald-700' : 'text-zinc-400'}">
+                <span class="w-1.5 h-1.5 rounded-full ${active ? 'bg-emerald-500' : 'bg-zinc-300'}"></span><span>${u.status}</span>
+              </span>
+            </td>
+            <td class="py-3 px-4 text-right space-x-1">
+              <button type="button" onclick="window.editUserAccount(${u.rowIndex})" class="p-1 text-zinc-400 hover:text-zinc-900 rounded" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+              <button type="button" onclick="window.deleteUserAccountRow(${u.rowIndex}, '${u.username}')" class="p-1 text-zinc-400 hover:text-red-600 rounded" title="Hapus"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.innerHTML = superAdminRow + dynamicRows;
+      refreshIcons();
+    }
+
+    window.openUserModal = function() {
+      document.getElementById('userModalTitle').textContent = 'Tambah Akun Marketing / BD';
+      document.getElementById('userEditRowIndex').value = '';
+      document.getElementById('userFullName').value = '';
+      document.getElementById('userUsername').value = '';
+      document.getElementById('userPassword').value = 'kgi2026';
+      document.getElementById('userEmail').value = '';
+      document.getElementById('userDivision').value = 'marketing';
+      window.syncRolePreset('marketing');
+      document.getElementById('userStatus').value = 'AKTIF';
+      document.getElementById('userAccountModal').classList.remove('hidden');
+      refreshIcons();
+    };
+    window.closeUserModal = function() { document.getElementById('userAccountModal').classList.add('hidden'); };
+
+    window.editUserAccount = function(rowIndex) {
+      const u = userAccounts.find(x => x.rowIndex === rowIndex);
+      if (!u) return;
+      const div = detectDivisionFromUser(u);
+      document.getElementById('userModalTitle').textContent = 'Edit Akun Divisi';
+      document.getElementById('userEditRowIndex').value = u.rowIndex;
+      document.getElementById('userFullName').value = u.name;
+      document.getElementById('userUsername').value = u.username;
+      document.getElementById('userPassword').value = u.password;
+      document.getElementById('userEmail').value = u.email;
+      document.getElementById('userDivision').value = div === 'bd' ? 'bd' : 'marketing';
+      document.getElementById('userRole').value = u.role || (div === 'bd' ? 'Business Development' : 'Marketing & Promo');
+      document.getElementById('userStatus').value = u.status;
+      document.getElementById('userAccountModal').classList.remove('hidden');
+      refreshIcons();
+    };
+
+    window.saveUserAccountForm = async function(e) {
+      e.preventDefault();
+      const url = getSavedAppsScriptUrl();
+      if (!url) return alert('Pasang URL Apps Script terlebih dahulu.');
+      const btn = document.getElementById('btnSaveUser');
+      btn.disabled = true; btn.textContent = 'Menyimpan...';
+
+      const divVal = document.getElementById('userDivision').value === 'bd' ? 'bd' : 'marketing';
+      const defaultRole = divVal === 'bd' ? 'Business Development' : 'Marketing & Promo';
+      const rawRole = document.getElementById('userRole').value.trim() || defaultRole;
+
+      const data = {
+        rowIndex: document.getElementById('userEditRowIndex').value || null,
+        name: document.getElementById('userFullName').value.trim(),
+        username: document.getElementById('userUsername').value.trim(),
+        password: document.getElementById('userPassword').value.trim(),
+        email: document.getElementById('userEmail').value.trim(),
+        division: divVal,
+        role: rawRole,
+        status: document.getElementById('userStatus').value
+      };
+
+      await fetch(url, { method: 'POST', body: JSON.stringify({ action: 'saveUser', data }) });
+      btn.disabled = false; btn.textContent = 'Simpan Akun';
+      window.closeUserModal();
+      window.loadUsersFromServer();
+    };
+
+    window.deleteUserAccountRow = async function(rowIndex, username) {
+      if (!confirm(`Hapus akun "${username}"?`)) return;
+      const url = getSavedAppsScriptUrl();
+      if (!url) return;
+      await fetch(url, { method: 'POST', body: JSON.stringify({ action: 'deleteUser', rowIndex }) });
+      window.loadUsersFromServer();
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      checkUserSession();
+      document.getElementById('headerDate').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+      updateAppsScriptBadge();
+      window.loadUsersFromServer();
+      refreshIcons();
+
+      onValue(ref(rtdb, 'portal_report_it/activities'), (snap) => {
+        const val = snap.val() || {};
+        document.getElementById('sidebarReportCount').textContent = Object.keys(val).length;
+        const badge = document.getElementById('rtdbStatusBadge');
+        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-600';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Terhubung</span>`;
+      });
+    });
+  </script>
+</body>
+</html>

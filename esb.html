@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Collega Group — Marketing & Campaign Command Hub</title>
+
+  <!-- GUARD SESI LOGIN -->
+  <script>
+    (function () {
+      const raw = localStorage.getItem('kgi_portal_session') || sessionStorage.getItem('kgi_portal_session');
+      if (!raw) {
+        window.location.replace('login.html?divisi=marketing');
+        return;
+      }
+      try {
+        const s = JSON.parse(raw);
+        if ((s.division || '').toLowerCase() === 'bd') {
+          window.location.replace('bd.html');
+        }
+      } catch (e) {
+        window.location.replace('login.html?divisi=marketing');
+      }
+    })();
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --obsidian: #09141A;
+      --teal-deep: #154652;
+      --gold-warm: #E5C687;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F4F6F9;
+      color: #0F172A;
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+
+    /* Sidebar dark-teal elegan */
+    .sidebar-shell {
+      background: linear-gradient(180deg, #09141A 0%, #0F2933 65%, #133844 100%);
+    }
+    .sb-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #94A3B8;
+      text-decoration: none;
+      transition: all 0.18s ease;
+    }
+    .sb-link:hover {
+      background-color: rgba(255, 255, 255, 0.07);
+      color: #F8FAFC;
+    }
+    .sb-link.active {
+      background: linear-gradient(90deg, rgba(229, 198, 135, 0.22) 0%, rgba(229, 198, 135, 0.06) 100%);
+      color: #E5C687;
+      border: 1px solid rgba(229, 198, 135, 0.28);
+    }
+    .sb-link.active i { color: #E5C687; }
+
+    /* Hero Banner */
+    .mkt-hero {
+      background: radial-gradient(circle at 90% 15%, rgba(245, 158, 11, 0.24), transparent 42%),
+                  radial-gradient(circle at 12% 85%, rgba(20, 184, 166, 0.22), transparent 45%),
+                  linear-gradient(135deg, #0B1922 0%, #133C47 58%, #1B5664 100%);
+    }
+    .hero-grid {
+      background-image: linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .hover-lift {
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .hover-lift:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.09);
+    }
+
+    .iframe-fullscreen { position: fixed !important; inset: 0 !important; z-index: 60 !important; width: 100vw !important; height: 100vh !important; border-radius: 0 !important; margin: 0 !important; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
+  </style>
+</head>
+<body class="min-h-screen flex bg-[#F4F6F9] text-slate-900">
+
+  <div id="mobileOverlay" onclick="window.toggleSidebar(false)" class="fixed inset-0 z-40 hidden bg-slate-950/50 backdrop-blur-[2px] lg:hidden"></div>
+
+  <!-- SIDEBAR DARK BRAND -->
+  <aside id="appSidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-68 w-[270px] shrink-0 sidebar-shell text-white flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0 border-r border-white/10">
+    <div class="flex flex-col flex-1 overflow-y-auto">
+      <div class="h-16 px-5 border-b border-white/10 flex items-center justify-between">
+        <div onclick="window.switchMktView('overview')" class="flex items-center gap-3 cursor-pointer min-w-0">
+          <div class="bg-white/95 px-2.5 py-1.5 rounded-xl shadow-xs shrink-0 flex items-center justify-center">
+            <img src="kgi@3x.png" alt="Collega Group" class="h-10 w-auto object-contain" onerror="this.style.display='none'; document.getElementById('sbLogoText').classList.remove('hidden');">
+            <span id="sbLogoText" class="hidden font-extrabold text-xs tracking-wider text-[#154652]">COLLEGA</span>
+          </div>
+          <div class="min-w-0 leading-tight">
+            <span class="block text-xs font-extrabold text-white tracking-wide truncate">COLLEGA GROUP</span>
+            <span class="block text-[10px] font-mono-code text-[#E5C687] truncate">MARKETING HUB</span>
+          </div>
+        </div>
+        <button type="button" onclick="window.toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-4 space-y-6">
+        <div>
+          <div class="px-3 pb-2 flex items-center justify-between">
+            <span class="text-[10px] font-mono-code font-bold uppercase tracking-wider text-slate-400">Workspace Utama</span>
+            <span class="text-[10px] font-mono-code font-bold text-amber-300 bg-amber-500/20 border border-amber-400/30 px-2 py-0.5 rounded-full">AKTIF</span>
+          </div>
+          <nav class="space-y-1">
+            <button type="button" id="nav-overview" onclick="window.switchMktView('overview')" class="sb-link active">
+              <span class="flex items-center gap-2.5"><i data-lucide="sparkles" class="w-4 h-4"></i><span>Dashboard & Panduan</span></span>
+            </button>
+            <button type="button" id="nav-memo" onclick="window.switchMktView('memo')" class="sb-link">
+              <span class="flex items-center gap-2.5"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i><span>Form In-Memo & ESB</span></span>
+              <span class="text-[10px] font-mono-code bg-white/10 text-white px-1.5 py-0.5 rounded">APP</span>
+            </button>
+            <button type="button" id="nav-outlets" onclick="window.switchMktView('outlets')" class="sb-link">
+              <span class="flex items-center gap-2.5"><i data-lucide="store" class="w-4 h-4"></i><span>Direktori 14 Outlet</span></span>
+              <span class="text-[10px] font-mono-code bg-white/10 text-slate-300 px-1.5 py-0.5 rounded">14</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- DIVISI LAIN TERKUNCI -->
+        <div id="sbLockedSection" class="pt-4 border-t border-white/10">
+          <div class="px-3 pb-2 text-[10px] font-mono-code font-bold uppercase tracking-wider text-slate-500">Divisi Lain (Terkunci)</div>
+          <div class="space-y-1">
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl text-xs text-slate-500 bg-white/[0.03] border border-white/5 cursor-not-allowed select-none" title="Akses terkunci pada Divisi Marketing">
+              <span class="flex items-center gap-2.5"><i data-lucide="briefcase" class="w-3.5 h-3.5"></i><span>Business Development</span></span>
+              <i data-lucide="lock" class="w-3 h-3"></i>
+            </div>
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl text-xs text-slate-500 bg-white/[0.03] border border-white/5 cursor-not-allowed select-none" title="Akses terkunci pada Divisi Marketing">
+              <span class="flex items-center gap-2.5"><i data-lucide="cpu" class="w-3.5 h-3.5"></i><span>Command Center IT</span></span>
+              <i data-lucide="lock" class="w-3 h-3"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-white/10">
+          <div class="px-3 pb-2 text-[10px] font-mono-code font-bold uppercase tracking-wider text-slate-400">Aksi & Navigasi</div>
+          <div class="space-y-1">
+            <button type="button" onclick="window.switchMktView('memo')" class="sb-link">
+              <span class="flex items-center gap-2.5"><i data-lucide="plus-circle" class="w-4 h-4"></i><span>Buat In-Memo Baru</span></span>
+            </button>
+            <a href="https://script.google.com/macros/s/AKfycbze4EBLbLtRxwsnu1JmxjQ267IfUfGK_npOyXLA5i9LXqiWanw-Qa06eBdClgKTa6BX/exec" target="_blank" rel="noopener noreferrer" class="sb-link">
+              <span class="flex items-center gap-2.5"><i data-lucide="wallet" class="w-4 h-4 text-emerald-400"></i><span>Pengajuan Dana / Reimburse</span></span>
+              <i data-lucide="external-link" class="w-3 h-3 opacity-60"></i>
+            </a>
+            
+            <a href="index.html" class="sb-link">
+              <span class="flex items-center gap-2.5"><i data-lucide="home" class="w-4 h-4"></i><span>Halaman Depan Portal</span></span>
+            </a>
+            <button type="button" onclick="window.logoutPortal()" class="sb-link text-rose-300 hover:text-rose-200 hover:bg-rose-500/15">
+              <span class="flex items-center gap-2.5"><i data-lucide="log-out" class="w-4 h-4"></i><span>Keluar & Ganti Divisi</span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-4 border-t border-white/10 bg-black/20 space-y-3">
+      <div class="px-3 py-2 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between">
+        <span class="text-[11px] font-medium text-slate-300">Status ESB Sync</span>
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-400">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>Online</span>
+        </span>
+      </div>
+      <div class="flex items-center justify-between px-1">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="sbUserAvatar" class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 text-slate-950 text-xs font-extrabold flex items-center justify-center shrink-0 shadow-xs">M</div>
+          <div class="min-w-0 leading-tight">
+            <div id="sbUserName" class="text-xs font-bold text-white truncate">Tim Marketing</div>
+            <div id="sbUserRole" class="text-[11px] text-slate-400 truncate">Marketing & Promo</div>
+          </div>
+        </div>
+        <button type="button" onclick="window.logoutPortal()" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-300 hover:bg-white/10 transition" title="Keluar">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- TOP BAR -->
+    <header class="sticky top-0 z-30 h-16 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" onclick="window.toggleSidebar(true)" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+        <div class="flex items-center gap-2 text-xs truncate">
+          <span class="text-slate-400 hidden sm:inline font-medium">PT. Kolega Grup Indonesia</span>
+          <span class="text-slate-300 hidden sm:inline">/</span>
+          <span id="headerBreadcrumb" class="font-bold text-slate-900 truncate">Dashboard & Panduan Marketing</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 shrink-0">
+        <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono-code font-bold px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200/90">
+          <i data-lucide="megaphone" class="w-3.5 h-3.5 text-amber-600"></i>
+          <span>DIVISI MARKETING</span>
+        </span>
+        <span id="headerDate" class="hidden md:inline text-xs font-medium text-slate-500">-</span>
+        <button type="button" onclick="window.switchMktView('memo')"
+          class="h-9 px-4 rounded-xl bg-gradient-to-r from-[#154652] to-[#1e6070] hover:from-[#0f353e] hover:to-[#154652] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>Ajukan In-Memo</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-7">
+
+      <!-- ================================================================== -->
+      <!-- VIEW 1: DASHBOARD & PANDUAN MARKETING                              -->
+      <!-- ================================================================== -->
+      <div id="mkt-view-overview" class="space-y-8">
+
+        <!-- HERO WELCOME BANNER -->
+        <div class="mkt-hero rounded-2xl p-6 sm:p-8 text-white relative overflow-hidden shadow-lg">
+          <div class="absolute inset-0 hero-grid pointer-events-none"></div>
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="space-y-2.5 max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-mono-code font-bold text-[#E5C687]">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span>CAMPAIGN & PROMO OPERATIONS</span>
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+                Selamat datang kembali, <span id="welcomeName" class="text-[#E5C687] capitalize">Tim Marketing</span> 👋
+              </h1>
+              <p class="text-xs sm:text-sm text-slate-200/90 leading-relaxed">
+                Kelola pengajuan <strong>Internal Memo</strong> menu baru, paket bundling, voucher promo, serta sinkronisasi jadwal kampanye ke seluruh cabang <strong>Collega Group, Gulapadi & Pabrik Donat</strong>.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
+              <button type="button" onclick="window.switchMktView('outlets')"
+                class="h-11 px-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold inline-flex items-center gap-2 backdrop-blur-xs transition">
+                <i data-lucide="store" class="w-4 h-4 text-[#E5C687]"></i>
+                <span>Direktori 14 Outlet</span>
+              </button>
+              <button type="button" onclick="window.switchMktView('memo')"
+                class="h-11 px-5 rounded-xl bg-[#E5C687] hover:bg-[#d9b670] text-[#09141A] text-xs font-extrabold inline-flex items-center gap-2 shadow-md transition">
+                <span>Buka Form In-Memo</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLORFUL KPI CARDS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <div class="hover-lift bg-white border border-slate-200/80 rounded-2xl p-5 relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500">Total Outlet Aktif</span>
+              <div class="w-9 h-9 rounded-xl bg-teal-50 text-[#154652] flex items-center justify-center">
+                <i data-lucide="building-2" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span class="text-3xl font-extrabold font-mono-code text-slate-900">14</span>
+              <span class="text-xs font-semibold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full">100% Aktif</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1.5">Seluruh entitas PT. Kolega Grup</p>
+          </div>
+
+          <div class="hover-lift bg-white border border-slate-200/80 rounded-2xl p-5 relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500">Area Bandung Raya</span>
+              <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                <i data-lucide="map-pin" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span class="text-3xl font-extrabold font-mono-code text-slate-900">7</span>
+              <span class="text-xs font-medium text-slate-400">outlet</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1.5">Gulapadi, Donat, Collega & Serhaya</p>
+          </div>
+
+          <div class="hover-lift bg-white border border-slate-200/80 rounded-2xl p-5 relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500">Area Priangan Timur</span>
+              <div class="w-9 h-9 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center">
+                <i data-lucide="compass" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span class="text-3xl font-extrabold font-mono-code text-orange-600">3</span>
+              <span class="text-xs font-medium text-slate-400">outlet</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1.5">Garut, Tasikmalaya & Singaparna</p>
+          </div>
+
+          <div class="hover-lift bg-white border border-slate-200/80 rounded-2xl p-5 relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500">Area Jawa Timur</span>
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="globe" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span class="text-3xl font-extrabold font-mono-code text-emerald-600">4</span>
+              <span class="text-xs font-medium text-slate-400">unit</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1.5">Surabaya (Gulapadi, Donat & Pabrik)</p>
+          </div>
+        </div>
+
+        <!-- 3-STEP WORKFLOW CARDS (HORIZONTAL MODERN CARDS) -->
+        <section class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-mono-code font-bold uppercase tracking-wider text-amber-700">SOP & Alur Kerja</span>
+              <h2 class="text-lg font-extrabold text-slate-900">Panduan Pengajuan In-Memo Marketing</h2>
+            </div>
+            <p class="text-xs text-slate-500">Ikuti 3 langkah berikut agar promo & menu baru cepat tayang di kasir ESB POS.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <!-- Step 1 -->
+            <div class="hover-lift bg-white border border-slate-200/90 rounded-2xl p-6 flex flex-col justify-between space-y-5">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <div class="w-11 h-11 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-700 flex items-center justify-center">
+                    <i data-lucide="utensils" class="w-5 h-5"></i>
+                  </div>
+                  <span class="text-xs font-mono-code font-extrabold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">LANGKAH 01</span>
+                </div>
+                <h3 class="text-base font-extrabold text-slate-900">Menu Satuan & Musiman</h3>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                  Lengkapi nama item menu, kategori POS, harga jual (ex/inc tax), serta target cabang berlaku pada form <strong>In-Memo ESB</strong> minimal H-2 sebelum jadwal tayang.
+                </p>
+              </div>
+              <button type="button" onclick="window.switchMktView('memo')" class="w-full h-10 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold inline-flex items-center justify-between transition">
+                <span>Isi Form Menu Baru</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="hover-lift bg-white border border-slate-200/90 rounded-2xl p-6 flex flex-col justify-between space-y-5">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <div class="w-11 h-11 rounded-xl bg-teal-50 border border-teal-200/80 text-[#154652] flex items-center justify-center">
+                    <i data-lucide="ticket-percent" class="w-5 h-5"></i>
+                  </div>
+                  <span class="text-xs font-mono-code font-extrabold text-[#154652] bg-teal-50 px-2.5 py-1 rounded-full">LANGKAH 02</span>
+                </div>
+                <h3 class="text-base font-extrabold text-slate-900">Bundling, Voucher & Event</h3>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                  Rinci komponen item di dalam paket bundling atau syarat penukaran voucher agar tombol kasir (<em>Visit Purpose Marketing</em> / <em>Button Event</em>) akurat saat transaksi.
+                </p>
+              </div>
+              <button type="button" onclick="window.switchMktView('memo')" class="w-full h-10 px-4 rounded-xl bg-teal-50 hover:bg-teal-100 text-[#154652] text-xs font-bold inline-flex items-center justify-between transition">
+                <span>Ajukan Promo & Bundling</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="hover-lift bg-white border border-slate-200/90 rounded-2xl p-6 flex flex-col justify-between space-y-5">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <div class="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center">
+                    <i data-lucide="file-check-2" class="w-5 h-5"></i>
+                  </div>
+                  <span class="text-xs font-mono-code font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">LANGKAH 03</span>
+                </div>
+                <h3 class="text-base font-extrabold text-slate-900">Otorisasi PDF & Tayang</h3>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                  Setelah pengajuan tersimpan, unduh dokumen PDF In-Memo untuk tanda tangan persetujuan manajemen dan pastikan penayangan sesuai kode cabang tujuan.
+                </p>
+              </div>
+              <button type="button" onclick="window.switchMktView('outlets')" class="w-full h-10 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-bold inline-flex items-center justify-between transition">
+                <span>Cek Kode Cabang</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- DIREKTORI 14 OUTLET MODERN -->
+        <section class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-mono-code font-bold uppercase tracking-wider text-[#154652]">Master Cabang</span>
+              <h2 class="text-lg font-extrabold text-slate-900">Direktori Entitas & Cabang Berlaku</h2>
+            </div>
+
+            <div class="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-2xs self-start">
+              <button type="button" onclick="window.renderOutletsList('ALL')" id="reg-ALL" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#154652] text-white transition">Semua (14)</button>
+              <button type="button" onclick="window.renderOutletsList('BANDUNG')" id="reg-BANDUNG" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Bandung</button>
+              <button type="button" onclick="window.renderOutletsList('PRIANGAN')" id="reg-PRIANGAN" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Priangan</button>
+              <button type="button" onclick="window.renderOutletsList('JATIM')" id="reg-JATIM" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Jawa Timur</button>
+            </div>
+          </div>
+
+          <div id="outletsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+      </div>
+
+      <!-- ================================================================== -->
+      <!-- VIEW 2: FORM IN-MEMO & KATALOG ESB                                 -->
+      <!-- ================================================================== -->
+      <div id="mkt-view-memo" class="hidden space-y-4">
+        <div id="esbEmbedContainer" class="bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col shadow-sm" style="height: calc(100vh - 120px); min-height: 640px;">
+          <div class="h-12 px-4 bg-slate-900 text-white flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
+              <span id="esbBoxTitle" class="text-xs font-bold text-white truncate">Form Pengajuan In-Memo Menu, Promo & Katalog ESB</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="window.reloadEsbIframe()" class="h-8 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Muat Ulang</span>
+              </button>
+              
+              
+              <button type="button" onclick="window.toggleEsbFullscreen()" class="h-8 px-3 rounded-lg bg-[#E5C687] hover:bg-[#d9b670] text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5 transition">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i><span id="fullscreenBtnLabel">Layar Penuh</span>
+              </button>
+            </div>
+          </div>
+
+          <iframe id="esbAppsScriptFrame" src="" class="w-full flex-1 border-0 bg-white" allow="clipboard-read; clipboard-write"></iframe>
+        </div>
+      </div>
+
+      <!-- ================================================================== -->
+      <!-- VIEW 3: DIREKTORI OUTLET LENGKAP                                   -->
+      <!-- ================================================================== -->
+      <div id="mkt-view-outlets" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+          <div>
+            <h1 class="text-xl font-extrabold text-slate-900">Direktori 14 Entitas & Cabang Aktif</h1>
+            <p class="text-xs text-slate-500 mt-0.5">Referensi kode cabang dan nama badan hukum PT untuk pengisian formulir In-Memo Marketing.</p>
+          </div>
+          <button type="button" onclick="window.switchMktView('memo')" class="h-9 px-4 rounded-xl bg-[#154652] hover:bg-[#0F353E] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-xs">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i><span>Lanjut ke Form In-Memo</span>
+          </button>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-slate-600 font-bold">
+                  <th class="py-3.5 px-5">Kode</th>
+                  <th class="py-3.5 px-5">Nama Outlet / Unit Bisnis</th>
+                  <th class="py-3.5 px-5">Entitas Badan Hukum (PT)</th>
+                  <th class="py-3.5 px-5">Wilayah</th>
+                </tr>
+              </thead>
+              <tbody id="outletsFullTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- MODAL URL APPS SCRIPT (KHUSUS SUPER ADMIN IT) -->
+  <div id="urlConfigModal" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900">URL Web App Google Apps Script</h3>
+        <button type="button" onclick="window.closeUrlConfigModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="window.saveAppsScriptUrl(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">URL Deployment (/exec)</label>
+          <input type="url" id="appsScriptUrlInput" required placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full h-10 text-xs font-mono-code border border-slate-300 rounded-xl px-3 bg-white">
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="window.closeUrlConfigModal()" class="h-9 px-4 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">Batal</button>
+          <button type="submit" class="h-9 px-4 rounded-xl bg-[#154652] hover:bg-[#0F353E] text-white text-xs font-bold">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbylOtt0Xj28jJrcxi6NO7HYtQ7M3Lt98w9Y5uYxdsodb3Za9Vd07WgdCxq5uWqnGoCfvw/exec";
+    const STORAGE_KEY_URL = "kgi_esb_appscript_url";
+    if (!localStorage.getItem(STORAGE_KEY_URL)) localStorage.setItem(STORAGE_KEY_URL, DEFAULT_APPS_SCRIPT_URL);
+
+    const businessUnits = [
+      { code: 'GB', name: 'Warung Makan Gulapadi Bandung', pt: 'PT. Gulapadi Pasaraya Nusantara', region: 'BANDUNG' },
+      { code: 'DS', name: 'Toko Donat Summarecon', pt: 'PT. Boga Gulapadi Nusantara', region: 'BANDUNG' },
+      { code: 'DB', name: 'Toko Donat Bandung', pt: 'PT. Boga Pasaraya Utama', region: 'BANDUNG' },
+      { code: 'PD', name: 'Pabrik Donat Bandung', pt: 'PT. Gula Manis Indonesia', region: 'BANDUNG' },
+      { code: 'CL', name: 'Collega Coffee', pt: 'PT. Kolega Nusantara Utama', region: 'BANDUNG' },
+      { code: 'CC', name: 'CCC', pt: 'PT. Kolega Nusantara Utama', region: 'BANDUNG' },
+      { code: 'SR', name: 'Serhaya', pt: 'PT. Rhayakan Pasar Indonesia', region: 'BANDUNG' },
+      { code: 'GG', name: 'Warung Makan Gulapadi Garut', pt: 'PT. Gulapadi Nusantara Utama', region: 'PRIANGAN' },
+      { code: 'GT', name: 'Gulapadi Tasikmalaya', pt: 'PT. Gulapadi Dwi Nusantara', region: 'PRIANGAN' },
+      { code: 'DP', name: 'Toko Donat Singaparna', pt: 'PT. Boga Gulapadi Nusantara', region: 'PRIANGAN' },
+      { code: 'GS', name: 'Warung Makan Gulapadi Surabaya', pt: 'PT. Gulapadi Jatim Satu', region: 'JATIM' },
+      { code: 'TD', name: 'Toko Donat Surabaya', pt: 'PT. Gula Manis Jatim', region: 'JATIM' },
+      { code: 'PS', name: 'Pabrik Donat Surabaya', pt: 'PT. Gula Manis Surabaya', region: 'JATIM' },
+      { code: 'KJ', name: 'Keamanan Jatim', pt: 'PT. Keamanan Gulapadi Jatim', region: 'JATIM' }
+    ];
+
+    let isFullscreen = false;
+    let isSuperAdminIt = false;
+
+    function refreshIcons() { if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons(); }
+
+    window.toggleSidebar = function(open) {
+      document.getElementById('appSidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('mobileOverlay').classList.toggle('hidden', !open);
+    };
+
+    const VIEW_TITLES = {
+      overview: 'Dashboard & Panduan Marketing',
+      memo: 'Form In-Memo & Katalog ESB',
+      outlets: 'Direktori 14 Entitas & Cabang'
+    };
+
+    window.switchMktView = function(viewName) {
+      ['overview', 'memo', 'outlets'].forEach(v => {
+        document.getElementById(`mkt-view-${v}`).classList.toggle('hidden', v !== viewName);
+        const navBtn = document.getElementById(`nav-${v}`);
+        if (navBtn) navBtn.classList.toggle('active', v === viewName);
+      });
+      document.getElementById('headerBreadcrumb').textContent = VIEW_TITLES[viewName] || 'Marketing Dashboard';
+      window.toggleSidebar(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.renderOutletsList = function(regionFilter = 'ALL') {
+      ['ALL', 'BANDUNG', 'PRIANGAN', 'JATIM'].forEach(r => {
+        const btn = document.getElementById(`reg-${r}`);
+        if (btn) {
+          btn.className = (r === regionFilter)
+            ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#154652] text-white transition'
+            : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+        }
+      });
+
+      const regionStyles = {
+        BANDUNG: 'bg-amber-50 text-amber-800 border-amber-200',
+        PRIANGAN: 'bg-orange-50 text-orange-800 border-orange-200',
+        JATIM: 'bg-emerald-50 text-emerald-800 border-emerald-200'
+      };
+
+      const list = regionFilter === 'ALL' ? businessUnits : businessUnits.filter(u => u.region === regionFilter);
+      const grid = document.getElementById('outletsGrid');
+      grid.innerHTML = list.map(u => {
+        const badgeStyle = regionStyles[u.region] || 'bg-slate-100 text-slate-700 border-slate-200';
+        return `
+          <div onclick="window.switchMktView('memo')" class="hover-lift bg-white border border-slate-200/90 rounded-2xl p-4 cursor-pointer flex items-start justify-between gap-3 group">
+            <div class="flex items-start gap-3 min-w-0">
+              <span class="text-xs font-mono-code font-extrabold text-[#154652] bg-teal-50 border border-teal-200/80 px-2.5 py-1.5 rounded-xl shrink-0 group-hover:bg-[#154652] group-hover:text-white transition">
+                ${u.code}
+              </span>
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-bold text-slate-900 truncate group-hover:text-[#154652] transition">${u.name}</div>
+                <div class="text-[11px] text-slate-500 truncate mt-0.5">${u.pt}</div>
+              </div>
+            </div>
+            <span class="text-[10px] font-mono-code font-bold px-2 py-0.5 rounded-full border shrink-0 ${badgeStyle}">${u.region}</span>
+          </div>
+        `;
+      }).join('');
+    };
+
+    function renderOutletsFullTable() {
+      const tbody = document.getElementById('outletsFullTableBody');
+      tbody.innerHTML = businessUnits.map(u => `
+        <tr class="hover:bg-slate-50/90">
+          <td class="py-3.5 px-5 font-mono-code font-extrabold text-[#154652]">${u.code}</td>
+          <td class="py-3.5 px-5 font-bold text-slate-900">${u.name}</td>
+          <td class="py-3.5 px-5 text-slate-600">${u.pt}</td>
+          <td class="py-3.5 px-5"><span class="text-[11px] font-mono-code font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full">${u.region}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function buildScopedAppsScriptUrl(baseUrl) {
+      if (!baseUrl || baseUrl.trim() === '') return '';
+      try {
+        const u = new URL(baseUrl.trim());
+        u.searchParams.set('divisi', 'marketing');
+        u.searchParams.set('lock_it', '1');
+        return u.toString();
+      } catch (e) {
+        return baseUrl.trim();
+      }
+    }
+
+    function applyAppsScriptUrl(url) {
+      const frame = document.getElementById('esbAppsScriptFrame');
+      const extAnchor = document.getElementById('esbExternalAnchor');
+      const scopedUrl = buildScopedAppsScriptUrl(url || DEFAULT_APPS_SCRIPT_URL);
+      frame.src = scopedUrl;
+      if (isSuperAdminIt) {
+        if (extAnchor) extAnchor.href = scopedUrl;
+      }
+    }
+
+    window.openUrlConfigModal = function() {
+      if (!isSuperAdminIt) return;
+      document.getElementById('appsScriptUrlInput').value = localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_APPS_SCRIPT_URL;
+      document.getElementById('urlConfigModal').classList.remove('hidden');
+    };
+    window.closeUrlConfigModal = function() { document.getElementById('urlConfigModal').classList.add('hidden'); };
+    window.saveAppsScriptUrl = function(e) {
+      e.preventDefault();
+      if (!isSuperAdminIt) return;
+      const val = document.getElementById('appsScriptUrlInput').value.trim();
+      localStorage.setItem(STORAGE_KEY_URL, val);
+      applyAppsScriptUrl(val);
+      window.closeUrlConfigModal();
+    };
+
+    window.reloadEsbIframe = function() {
+      const frame = document.getElementById('esbAppsScriptFrame');
+      if (frame.src) frame.src = frame.src;
+    };
+
+    window.toggleEsbFullscreen = function() {
+      const box = document.getElementById('esbEmbedContainer');
+      const label = document.getElementById('fullscreenBtnLabel');
+      isFullscreen = !isFullscreen;
+      box.classList.toggle('iframe-fullscreen', isFullscreen);
+      label.textContent = isFullscreen ? 'Keluar' : 'Layar Penuh';
+    };
+
+    window.logoutPortal = function() {
+      localStorage.removeItem('kgi_portal_session');
+      sessionStorage.removeItem('kgi_portal_session');
+      window.location.replace('index.html');
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const raw = localStorage.getItem('kgi_portal_session') || sessionStorage.getItem('kgi_portal_session');
+      if (!raw) { window.location.replace('login.html?divisi=marketing'); return; }
+
+      try {
+        const user = JSON.parse(raw);
+        const div = (user.division || '').toLowerCase();
+        isSuperAdminIt = Boolean(user.superAdmin) || div === 'it';
+
+        const fullName = user.name || 'Tim Marketing';
+        const firstName = fullName.split(' ')[0];
+        document.getElementById('sbUserName').textContent = fullName;
+        document.getElementById('sbUserRole').textContent = user.role || 'Marketing & Promo';
+        document.getElementById('sbUserAvatar').textContent = fullName.charAt(0).toUpperCase();
+        document.getElementById('welcomeName').textContent = firstName;
+
+        if (isSuperAdminIt) {
+          document.getElementById('sbLockedSection').classList.add('hidden');
+          document.getElementById('btnSidebarUrlConfig')?.classList.remove('hidden');
+          document.getElementById('btnToolbarUrlConfig')?.classList.remove('hidden');
+          document.getElementById('btnToolbarUrlConfig').classList.add('inline-flex');
+          document.getElementById('esbExternalAnchor').classList.remove('hidden');
+          document.getElementById('esbExternalAnchor').classList.add('inline-flex');
+        }
+      } catch (e) {}
+
+      document.getElementById('headerDate').textContent = new Date().toLocaleDateString('id-ID', {
+        weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+      });
+
+      applyAppsScriptUrl(localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_APPS_SCRIPT_URL);
+      window.renderOutletsList('ALL');
+      renderOutletsFullTable();
+      refreshIcons();
+
+      const tabParam = new URLSearchParams(window.location.search).get('tab');
+      if (tabParam === 'memo') window.switchMktView('memo');
+    });
+  </script>
+</body>
+</html>

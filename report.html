@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Collega Group — Report Pekerjaan IT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root { --brand-primary: #154652; --brand-hover: #0F353E; --border-hairline: #E4E4E7; --bg-subtle: #FAFAFA; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background-color: var(--bg-subtle); color: #18181B; margin: 0; -webkit-font-smoothing: antialiased; font-feature-settings: "cv02", "cv03", "cv04", "cv11"; }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+    .sb-link { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 8px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; color: #52525B; text-decoration: none; transition: background-color 0.15s ease, color 0.15s ease; }
+    .sb-link:hover { background-color: #F4F4F5; color: #18181B; }
+    .sb-link.active { background-color: #F0F5F6; color: #154652; font-weight: 600; }
+    .sb-link.active i { color: #154652; }
+    .subtab-btn { padding: 8px 14px; font-size: 12px; font-weight: 500; color: #71717A; border-bottom: 2px solid transparent; transition: all 0.15s ease; }
+    .subtab-btn:hover { color: #18181B; }
+    .subtab-btn.active { color: #154652; font-weight: 600; border-bottom-color: #154652; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #154652; box-shadow: 0 0 0 2px rgba(21, 70, 82, 0.12); }
+    .pdf-export-mode .no-print { display: none !important; }
+    .pdf-export-mode #reportSheet { box-shadow: none !important; border: none !important; border-radius: 0 !important; padding: 0 !important; }
+    .break-inside-avoid { break-inside: avoid; page-break-inside: avoid; }
+    @media print {
+      @page { size: A4 portrait; margin: 14mm 12mm; }
+      body { background: #FFFFFF !important; }
+      .no-print { display: none !important; }
+      #reportSheet { box-shadow: none !important; border: none !important; padding: 0 !important; }
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #D4D4D8; border-radius: 99px; }
+  </style>
+</head>
+<body class="min-h-screen flex bg-[#FAFAFA] text-zinc-900">
+
+  <div id="mobileOverlay" onclick="window.toggleSidebar(false)" class="no-print fixed inset-0 z-40 hidden bg-zinc-950/30 backdrop-blur-[1px] lg:hidden"></div>
+
+  <!-- SIDEBAR -->
+  <aside id="appSidebar" class="no-print fixed lg:sticky top-0 left-0 z-50 h-screen w-64 shrink-0 bg-white border-r border-zinc-200 flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0">
+    <div class="flex flex-col flex-1 overflow-y-auto">
+      <div class="h-14 px-4 border-b border-zinc-200 flex items-center justify-between">
+        <a href="dashboard.html" class="flex items-center gap-2.5 cursor-pointer min-w-0 no-underline">
+          <img src="kgi@3x.png" alt="Collega Group" class="h-9 w-auto object-contain shrink-0" onerror="this.style.display='none'; document.getElementById('sbLogoText').classList.remove('hidden');">
+          <span id="sbLogoText" class="hidden font-bold text-sm tracking-tight text-[#154652]">COLLEGA</span>
+          <div class="h-4 w-[1px] bg-zinc-200 shrink-0"></div>
+          <span class="text-xs font-semibold text-zinc-600 truncate">IT & ESB Portal</span>
+        </a>
+        <button type="button" onclick="window.toggleSidebar(false)" class="lg:hidden p-1.5 rounded-md text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-3 space-y-5">
+        <div>
+          <div class="px-3 pb-1.5 text-[11px] font-medium text-zinc-400">Workspace</div>
+          <nav class="space-y-0.5">
+            <a href="dashboard.html" class="sb-link">
+              <span class="flex items-center gap-2.5"><i data-lucide="layout-grid" class="w-4 h-4 text-zinc-400"></i><span>Ringkasan & Panduan</span></span>
+            </a>
+            <a href="esb.html" class="sb-link">
+              <span class="flex items-center gap-2.5"><i data-lucide="file-spreadsheet" class="w-4 h-4 text-zinc-400"></i><span>Marketing & In-Memo ESB</span></span>
+            </a>
+            <a href="bd.html" class="sb-link">
+              <span class="flex items-center gap-2.5"><i data-lucide="briefcase" class="w-4 h-4 text-zinc-400"></i><span>Business Development</span></span>
+            </a>
+            <a href="report.html" class="sb-link active">
+              <span class="flex items-center gap-2.5"><i data-lucide="wrench" class="w-4 h-4"></i><span>Report Pekerjaan IT</span></span>
+              <span id="sidebarReportCount" class="text-[11px] font-mono-code text-zinc-500 bg-zinc-100 px-1.5 py-0.5 rounded">0</span>
+            </a>
+            <a href="users.html" class="sb-link">
+              <span class="flex items-center gap-2.5"><i data-lucide="users" class="w-4 h-4 text-zinc-400"></i><span>Akses Akun</span></span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="pt-3 border-t border-zinc-100">
+          <div class="px-3 pb-1.5 text-[11px] font-medium text-zinc-400">Pintasan & Data</div>
+          <div class="space-y-0.5">
+            <button type="button" onclick="window.openNewItActivity()" class="sb-link">
+              <span class="flex items-center gap-2.5"><i data-lucide="plus" class="w-4 h-4 text-zinc-400"></i><span>Catat Pekerjaan IT</span></span>
+            </button>
+            <button type="button" onclick="window.switchReportTab('preview')" class="sb-link">
+              <span class="flex items-center gap-2.5"><i data-lucide="file-text" class="w-4 h-4 text-zinc-400"></i><span>Pratinjau & Unduh PDF</span></span>
+            </button>
+            
+            <a href="index.html" class="sb-link">
+              <span class="flex items-center gap-2.5"><i data-lucide="home" class="w-4 h-4 text-zinc-400"></i><span>Halaman Depan (Divisi)</span></span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-3 border-t border-zinc-200 bg-zinc-50/70 space-y-2">
+      <div class="w-full px-2.5 py-1.5 rounded-md border border-zinc-200 bg-white flex items-center justify-between">
+        <span class="text-[11px] font-medium text-zinc-600">Firebase RTDB</span>
+        <span id="rtdbStatusBadge" class="inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-600">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>Menghubungkan</span>
+        </span>
+      </div>
+      <button type="button" onclick="window.openUrlConfigModal()" class="w-full text-left px-2.5 py-1.5 rounded-md border border-zinc-200 bg-white hover:bg-zinc-50 transition flex items-center justify-between">
+        <span class="text-[11px] font-medium text-zinc-600">Apps Script ESB</span>
+        <span id="sidebarConnBadge" class="inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-600">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>Offline</span>
+        </span>
+      </button>
+      <div class="flex items-center justify-between px-1 pt-1">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="sbUserAvatar" class="w-7 h-7 rounded-md bg-[#154652] text-white text-xs font-semibold flex items-center justify-center shrink-0">R</div>
+          <div class="min-w-0 leading-tight">
+            <div id="sbUserName" class="text-xs font-semibold text-zinc-900 truncate">Rahman Ramadhan</div>
+            <div id="sbUserRole" class="text-[11px] text-zinc-500 truncate">IT Support</div>
+          </div>
+        </div>
+        <button type="button" onclick="window.logoutPortal()" class="p-1.5 rounded-md text-zinc-400 hover:text-red-600 hover:bg-zinc-200/60 transition" title="Keluar">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="no-print sticky top-0 z-30 h-14 bg-white border-b border-zinc-200 px-4 sm:px-8 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" onclick="window.toggleSidebar(true)" class="lg:hidden p-1.5 rounded-md border border-zinc-200 text-zinc-600 hover:bg-zinc-50">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+        <div class="flex items-center gap-2 text-xs truncate">
+          <span class="text-zinc-400 hidden sm:inline">PT. Kolega Grup Indonesia</span>
+          <span class="text-zinc-300 hidden sm:inline">/</span>
+          <span class="font-semibold text-zinc-900 truncate">Report Pekerjaan IT</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <span id="headerDate" class="hidden md:inline text-xs text-zinc-500 mr-2">-</span>
+        <button type="button" onclick="window.openNewItActivity()" class="h-8 px-3 rounded-md bg-[#154652] hover:bg-[#0F353E] text-white text-xs font-medium inline-flex items-center gap-1.5 transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Report IT Baru</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-7 space-y-5">
+      <div class="no-print space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-lg font-semibold text-zinc-900">Dokumentasi & Report Pekerjaan IT</h1>
+            <p class="text-xs text-zinc-500 mt-0.5">Tersinkronisasi otomatis dengan Firebase Realtime Database (Laptop & HP).</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="window.syncMissingDefaultActivities(true)" class="h-8 px-3 rounded-md border border-zinc-300 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-700 inline-flex items-center gap-1.5" title="Lengkapi kegiatan Nov-Des bawaan yang belum masuk tanpa menghapus foto Anda">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Lengkapi Data Nov–Des</span>
+            </button>
+            <button type="button" onclick="window.exportBackupJson()" class="h-8 px-3 rounded-md border border-zinc-300 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-700 inline-flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Backup JSON</span>
+            </button>
+            <label class="cursor-pointer h-8 px-3 rounded-md border border-zinc-300 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-700 inline-flex items-center gap-1.5">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i><span>Restore</span>
+              <input type="file" accept=".json" onchange="window.importBackupJson(event)" class="hidden">
+            </label>
+            <button type="button" onclick="window.downloadPdfDirect(this)" class="h-8 px-3.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium inline-flex items-center gap-1.5">
+              <i data-lucide="file-down" class="w-3.5 h-3.5"></i><span>Unduh PDF (A4)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="border-b border-zinc-200 flex items-center justify-between overflow-x-auto">
+          <div class="flex items-center gap-1">
+            <button type="button" id="rtab-list" onclick="window.switchReportTab('list')" class="subtab-btn active whitespace-nowrap">Daftar Kegiatan (<span id="tabListCount">0</span>)</button>
+            <button type="button" id="rtab-form" onclick="window.switchReportTab('form')" class="subtab-btn whitespace-nowrap">Form Input & Foto</button>
+            <button type="button" id="rtab-meta" onclick="window.switchReportTab('meta')" class="subtab-btn whitespace-nowrap">Kop & Pengesahan</button>
+            <button type="button" id="rtab-preview" onclick="window.switchReportTab('preview')" class="subtab-btn whitespace-nowrap">Pratinjau Dokumen A4</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW A: DAFTAR KEGIATAN -->
+      <div id="rview-list" class="no-print space-y-4">
+        <div class="bg-white border border-zinc-200 rounded-lg overflow-hidden">
+          <div class="p-3 border-b border-zinc-200 bg-zinc-50/70 flex flex-wrap items-center justify-between gap-3">
+            <div class="relative w-full sm:w-80">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="itSearchInput" onkeyup="window.renderAllViews()" placeholder="Cari lokasi, judul pekerjaan, atau PIC..." class="w-full h-8 text-xs border border-zinc-300 rounded-md pl-8 pr-3 bg-white">
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="listMonthFilter" onchange="window.syncQuickPeriod(this.value)" class="h-8 text-xs border border-zinc-300 rounded-md px-2.5 bg-white font-medium text-zinc-700">
+                <option value="ALL">Semua Bulan (Nov–Des 2026)</option>
+                <option value="2026-11">November 2026</option>
+                <option value="2026-12">Desember 2026</option>
+              </select>
+              <button type="button" onclick="window.openNewItActivity()" class="h-8 px-3 rounded-md bg-[#154652] hover:bg-[#0F353E] text-white text-xs font-medium inline-flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Tambah Kegiatan</span>
+              </button>
+            </div>
+          </div>
+          <div id="rtdbActivityList" class="divide-y divide-zinc-200"></div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW B: FORM INPUT KEGIATAN & UPLOAD FOTO -->
+      <div id="rview-form" class="no-print hidden">
+        <div class="bg-white border border-zinc-200 rounded-lg p-6 space-y-5">
+          <div class="flex items-center justify-between border-b border-zinc-200 pb-4">
+            <div>
+              <h2 id="formActivityHeading" class="text-sm font-semibold text-zinc-900">Input Kegiatan & Dokumentasi Pekerjaan IT</h2>
+              <p class="text-xs text-zinc-500 mt-0.5">Data dan lampiran foto langsung disimpan ke Firebase Realtime Database.</p>
+            </div>
+            <button type="button" id="btnCancelEdit" onclick="window.resetActivityForm()" class="hidden text-xs font-medium text-red-600 hover:underline">Batal Edit</button>
+          </div>
+
+          <form id="activityForm" onsubmit="window.handleSaveActivity(event)" class="space-y-4 text-xs">
+            <input type="hidden" id="editActivityId" value="">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block font-medium text-zinc-700 mb-1">Tanggal Kegiatan *</label>
+                <input type="date" id="actDate" required class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+              </div>
+              <div>
+                <label class="block font-medium text-zinc-700 mb-1">Lokasi / Outlet *</label>
+                <input type="text" id="actLocation" list="outletSuggestions" required placeholder="Pilih atau ketik nama outlet..." class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+                <datalist id="outletSuggestions"></datalist>
+              </div>
+              <div>
+                <label class="block font-medium text-zinc-700 mb-1">Status Pekerjaan</label>
+                <select id="actStatus" class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+                  <option value="Selesai">Selesai</option>
+                  <option value="On Progress">On Progress</option>
+                  <option value="Maintenance">Maintenance</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-medium text-zinc-700 mb-1">Judul Kegiatan / Pekerjaan IT *</label>
+              <input type="text" id="actTitle" required placeholder="Contoh: Setup Kasir ESB POS, Konfigurasi Router & CCTV" class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+            </div>
+
+            <div>
+              <label class="block font-medium text-zinc-700 mb-1">Uraian Detail Pekerjaan & Hasil *</label>
+              <textarea id="actDesc" rows="5" required placeholder="Tuliskan detail pengerjaan, perangkat yang ditangani, kendala yang diselesaikan, dan PIC terkait..." class="w-full border border-zinc-300 rounded-md p-3 bg-white leading-relaxed"></textarea>
+            </div>
+
+            <div class="bg-zinc-50 border border-dashed border-zinc-300 rounded-lg p-4 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <span class="font-semibold text-zinc-900 block">Lampiran Foto Dokumentasi</span>
+                  <span class="text-[11px] text-zinc-500">Pilih 1 atau beberapa foto sekaligus. Otomatis dikompresi agar cepat tersinkronisasi.</span>
+                </div>
+                <label class="self-start sm:self-auto cursor-pointer h-8 px-3.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-white font-medium inline-flex items-center gap-1.5">
+                  <i data-lucide="image-plus" class="w-3.5 h-3.5"></i><span>Pilih Foto</span>
+                  <input type="file" id="actPhotosInput" accept="image/*" multiple onchange="window.handlePhotoFiles(event)" class="hidden">
+                </label>
+              </div>
+              <div id="draftPhotosContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-3 border-t border-zinc-200">
+              <button type="button" onclick="window.switchReportTab('list')" class="h-8 px-3.5 rounded-md border border-zinc-300 bg-white text-zinc-700 font-medium hover:bg-zinc-50">Batal</button>
+              <button type="submit" id="btnSubmitActivity" class="h-8 px-4 rounded-md bg-[#154652] hover:bg-[#0F353E] text-white font-medium">Simpan ke Cloud</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW C: FORM KOP & PENGESAHAN -->
+      <div id="rview-meta" class="no-print hidden">
+        <div class="bg-white border border-zinc-200 rounded-lg p-6 space-y-5 text-xs">
+          <div class="border-b border-zinc-200 pb-4 flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-semibold text-zinc-900">Pengaturan Kop & Pengesahan Laporan PDF</h2>
+              <p class="text-zinc-500 mt-0.5">Perubahan kop otomatis tersinkronisasi ke Realtime Database.</p>
+            </div>
+            <button type="button" onclick="window.syncMissingDefaultActivities(true)" class="h-8 px-3 rounded-md border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-700 font-medium">Lengkapi Data Nov–Des</button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="md:col-span-2">
+              <label class="block font-medium text-zinc-700 mb-1">Judul Dokumen Laporan</label>
+              <input type="text" id="metaTitle" oninput="window.saveAndRender()" class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+            </div>
+            <div>
+              <label class="block font-medium text-zinc-700 mb-1">Nama Perusahaan / Entitas</label>
+              <input type="text" id="metaCompany" oninput="window.saveAndRender()" class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+            </div>
+            <div>
+              <label class="block font-medium text-zinc-700 mb-1">Periode Laporan</label>
+              <select id="periodFilter" onchange="window.saveAndRender()" class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white font-medium">
+                <option value="ALL">November – Desember 2026</option>
+                <option value="2026-11">Khusus November 2026</option>
+                <option value="2026-12">Khusus Desember 2026</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-medium text-zinc-700 mb-1">Nama Penyusun (PIC)</label>
+              <input type="text" id="metaAuthor" oninput="window.saveAndRender()" class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+            </div>
+            <div>
+              <label class="block font-medium text-zinc-700 mb-1">Jabatan / Divisi</label>
+              <input type="text" id="metaRole" oninput="window.saveAndRender()" class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+            </div>
+            <div>
+              <label class="block font-medium text-zinc-700 mb-1">Kota & Tanggal Tanda Tangan</label>
+              <input type="text" id="metaSignDate" oninput="window.saveAndRender()" class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+            </div>
+            <div>
+              <label class="block font-medium text-zinc-700 mb-1">Nama Atasan / Mengetahui</label>
+              <input type="text" id="metaSupervisor" oninput="window.saveAndRender()" class="w-full h-9 border border-zinc-300 rounded-md px-3 bg-white">
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-3 border-t border-zinc-200">
+            <button type="button" onclick="window.switchReportTab('preview')" class="h-8 px-4 rounded-md bg-[#154652] hover:bg-[#0F353E] text-white font-medium">Lihat Pratinjau PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW D: PRATINJAU DOKUMEN A4 & EXPORT PDF -->
+      <div id="rview-preview" class="hidden space-y-4">
+        <div class="no-print bg-white border border-zinc-200 rounded-lg p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-medium text-zinc-600">Periode Cetak:</span>
+            <select id="previewPeriodQuick" onchange="window.syncQuickPeriod(this.value)" class="h-8 text-xs border border-zinc-300 rounded-md px-2.5 bg-white font-medium">
+              <option value="ALL">November – Desember 2026</option>
+              <option value="2026-11">Khusus November 2026</option>
+              <option value="2026-12">Khusus Desember 2026</option>
+            </select>
+          </div>
+          <button type="button" onclick="window.downloadPdfDirect(this)" class="h-8 px-4 rounded-md bg-[#154652] hover:bg-[#0F353E] text-white text-xs font-medium inline-flex items-center gap-1.5">
+            <i data-lucide="file-down" class="w-3.5 h-3.5"></i><span>Unduh File PDF (A4)</span>
+          </button>
+        </div>
+
+        <div id="reportSheet" class="bg-white rounded-lg border border-zinc-200 p-6 sm:p-10 space-y-6">
+          <div class="border-b-2 border-[#154652] pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-[0.18em] text-[#8C6D3F] mb-1" id="viewCompany">PT. KOLEGA GRUP INDONESIA &amp; PT. GULAPADI NUSANTARA UTAMA</span>
+              <h2 class="text-xl sm:text-2xl font-bold text-zinc-900 leading-snug" id="viewTitle">LAPORAN DOKUMENTASI KEGIATAN PEKERJAAN IT</h2>
+              <p class="text-xs font-medium text-zinc-600 mt-1">Periode: <span id="viewPeriodLabel" class="text-[#154652] font-semibold">November – Desember 2026</span></p>
+            </div>
+            <div class="bg-zinc-50 border border-zinc-200 rounded-lg px-4 py-2.5 text-xs shrink-0 space-y-0.5">
+              <div><span class="text-zinc-500">Penyusun:</span> <strong id="viewAuthor" class="text-zinc-900">-</strong></div>
+              <div><span class="text-zinc-500">Divisi:</span> <strong id="viewRole" class="text-zinc-900">-</strong></div>
+              <div><span class="text-zinc-500">Total Kegiatan:</span> <strong id="viewTotalCount" class="text-[#154652]">0 Kegiatan</strong></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 text-center break-inside-avoid">
+            <div class="bg-zinc-50 border border-zinc-200 rounded-lg p-3">
+              <span class="text-[10px] font-semibold uppercase text-zinc-500 block">Total Kegiatan</span>
+              <strong id="statTotal" class="text-lg font-bold text-zinc-900">0</strong>
+            </div>
+            <div class="bg-zinc-50 border border-zinc-200 rounded-lg p-3">
+              <span class="text-[10px] font-semibold uppercase text-zinc-500 block">Bulan November</span>
+              <strong id="statNov" class="text-lg font-bold text-[#154652]">0</strong>
+            </div>
+            <div class="bg-zinc-50 border border-zinc-200 rounded-lg p-3">
+              <span class="text-[10px] font-semibold uppercase text-zinc-500 block">Bulan Desember</span>
+              <strong id="statDec" class="text-lg font-bold text-emerald-700">0</strong>
+            </div>
+          </div>
+
+          <div id="activitiesReportList" class="space-y-5"></div>
+
+          <div class="pt-8 mt-8 border-t border-zinc-200 break-inside-avoid">
+            <div class="grid grid-cols-2 gap-8 text-xs text-center">
+              <div class="space-y-16">
+                <div>
+                  <p class="text-zinc-500" id="viewSignDate">Bandung, 7 Desember 2026</p>
+                  <p class="font-semibold text-zinc-800 mt-0.5">Dibuat oleh,</p>
+                </div>
+                <div>
+                  <p class="font-bold text-zinc-900 underline" id="viewSignAuthor">Rahman Ramadhan</p>
+                  <p class="text-zinc-500 text-[11px]" id="viewSignRole">IT Support Specialist</p>
+                </div>
+              </div>
+              <div class="space-y-16">
+                <div>
+                  <p class="text-zinc-500">&nbsp;</p>
+                  <p class="font-semibold text-zinc-800 mt-0.5">Mengetahui / Menyetujui,</p>
+                </div>
+                <div>
+                  <p class="font-bold text-zinc-900 underline" id="viewSignSupervisor">Management / General Manager</p>
+                  <p class="text-zinc-500 text-[11px]">PT. Kolega Grup Indonesia</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL URL APPS SCRIPT -->
+  <div id="urlConfigModal" class="no-print hidden fixed inset-0 z-50 bg-zinc-950/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-lg border border-zinc-200 shadow-lg w-full max-w-md overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-zinc-200 flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-zinc-900">URL Web App Google Apps Script</h3>
+        <button type="button" onclick="window.closeUrlConfigModal()" class="text-zinc-400 hover:text-zinc-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="window.saveAppsScriptUrl(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-zinc-700 mb-1.5">URL Deployment (/exec)</label>
+          <input type="url" id="appsScriptUrlInput" required placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full h-9 text-xs font-mono-code border border-zinc-300 rounded-md px-3 bg-white">
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="window.closeUrlConfigModal()" class="h-8 px-3.5 rounded-md border border-zinc-300 text-xs font-medium text-zinc-700 hover:bg-zinc-50">Batal</button>
+          <button type="submit" class="h-8 px-3.5 rounded-md bg-[#154652] hover:bg-[#0F353E] text-white text-xs font-medium">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getDatabase, ref, set, remove, onValue, update } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBnztHrxEMAAp-KxAHd-Tdb3SQ6p191tW8",
+      authDomain: "portal-report-f6ae9.firebaseapp.com",
+      databaseURL: "https://portal-report-f6ae9-default-rtdb.firebaseio.com",
+      projectId: "portal-report-f6ae9",
+      storageBucket: "portal-report-f6ae9.firebasestorage.app",
+      messagingSenderId: "141526538933",
+      appId: "1:141526538933:web:305fd584e9cc98895cbcfc",
+      measurementId: "G-SBYRV8HMJR"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const rtdb = getDatabase(app);
+    const REF_ACTIVITIES = ref(rtdb, 'portal_report_it/activities');
+    const REF_META = ref(rtdb, 'portal_report_it/meta');
+    const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbylOtt0Xj28jJrcxi6NO7HYtQ7M3Lt98w9Y5uYxdsodb3Za9Vd07WgdCxq5uWqnGoCfvw/exec";
+    const STORAGE_KEY_URL = "kgi_esb_appscript_url";
+    if (!localStorage.getItem(STORAGE_KEY_URL)) localStorage.setItem(STORAGE_KEY_URL, DEFAULT_APPS_SCRIPT_URL);
+
+    const DEFAULT_MAPPED_ACTIVITIES = [
+      { id: 'ACT-20261101-01', date: '2026-11-01', location: 'Warung Makan Gulapadi Surabaya', title: 'Koordinasi Awal Aktivasi ESB Order & Konfirmasi Pemisahan Database (Compcode)', status: 'Selesai', desc: '• Melakukan koordinasi teknis bersama tim ESB Order terkait persiapan aktivasi layanan ESB Order (QR Table Ordering) untuk outlet Warung Makan Gulapadi Surabaya.\n• Memastikan pemisahan database (compcode) per masing-masing entitas PT agar pencatatan transaksi POS dan akuntansi tidak tercampur.\n• Status Akhir: Konfigurasi compcode terpisah disetujui dan siap masuk tahap registrasi outlet.\n\nPIC Terkait: Ekim (ESB Order)', photos: [] },
+      { id: 'ACT-20261102-02', date: '2026-11-02', location: 'PT Gulapadi Jatim Satu, PT Gulamanis Jatim & PT Gulamanis Surabaya', title: 'Pemberian Akses Akun Admin ESB POS Surabaya & Pemetaan Entitas PT Faktur Produksi', status: 'Selesai', desc: '• Menyerahkan kredensial akun admin backoffice ESB POS wilayah Surabaya (gpjsposadmin, gmjtposadmin, gmsbposadmin) kepada tim Finance/Admin.\n• Melakukan pendampingan penyesuaian pemetaan entitas PT pada faktur/invoice produksi donat antara PT Gulamanis Surabaya & PT Gulamanis Jatim.\n• Status Akhir: Akses backoffice aktif dan alur penagihan antar-entitas berjalan sesuai struktur PT.\n\nPIC Terkait: Aldila - KGI, Hanifah (Admin Produksi Donat)', photos: [] },
+      { id: 'ACT-20261104-03', date: '2026-11-04', location: 'Collega Coffee & Gulapadi Bandung', title: 'Koordinasi Instalasi Jaringan Biznet & Verifikasi 8 Titik Access Point Wi-Fi', status: 'Selesai', desc: '• Melakukan follow up kunjungan teknisi Biznet untuk pemasangan infrastruktur internet utama & backup.\n• Melakukan verifikasi 8 titik distribusi Access Point Wi-Fi mencakup area Ballroom atas, Pabrik Donat, Ruang Server, Ruang Chef Kitchen, Office, dan Collega Coffee (CCC).\n• Status Akhir: Seluruh titik jaringan terpetakan dan siap melayani operasional kasir, KDS, dan tamu.\n\nPIC Terkait: A Akbil (SPV CCC)', photos: [] },
+      { id: 'ACT-20261105-04', date: '2026-11-05', location: 'Toko Donat Gulapadi Summarecon & Gulapadi Surabaya', title: 'Konfigurasi Pajak PB1/PPN POS, Instalasi Ulang POSLite & Verifikasi Memo Pra-Opening', status: 'Selesai', desc: '• Melakukan pengecekan dan pengaturan perhitungan pajak PB1/PPN pada struk bill Toko Donat Summarecon.\n• Memandu instalasi ulang aplikasi ESB POSLite menggunakan QR konfigurasi terbaru agar sinkronisasi database berjalan normal.\n• Memverifikasi kesiapan tombol promo Aktivasi Pra Opening Gulapadi Surabaya sesuai Internal Memo.\n\nPIC Terkait: Aldila - KGI, Nure PR, Keeen\nDokumen Terkait: IN MEMO - Aktivasi Pra Opening Gulapadi Surabaya.pdf', photos: [] },
+      { id: 'ACT-20261106-05', date: '2026-11-06', location: 'Toko Donat Summarecon, Surabaya & CCC', title: 'Setup Printer Bluetooth Kasir, Aktivasi Debit Mandiri, Sinkronisasi PB1 & Log Blackout Biznet', status: 'Selesai', desc: '• Menangani pairing printer thermal Bluetooth kasir dan penghapusan routing checker berlebih di Toko Donat Summarecon.\n• Mengaktifkan metode pembayaran Debit Mandiri serta menyelesaikan pending bill melalui sinkronisasi ulang data pajak PB1.\n• Membuat tombol promo diskon khusus pesanan manajemen di Surabaya dan mencatat log blackout jaringan Biznet untuk klaim kompensasi SLA.\n\nPIC Terkait: Keeen, Raa (Kasir Donat Surabaya), A Akbil (SPV CCC), Pa Fathin OM', photos: [] },
+      { id: 'ACT-20261108-06', date: '2026-11-08', location: 'Toko Donat Summarecon & Gulapadi Surabaya', title: 'Sinkronisasi Metode Pembayaran, Perapihan Format Struk & Penyesuaian Nama Menu POS', status: 'Selesai', desc: '• Memastikan tombol pembayaran Debit Mandiri aktif dan muncul di layar kasir setelah sinkronisasi data POS.\n• Merapikan tata letak/format cetakan struk kasir dan struk customer di outlet Summarecon.\n• Mengonfirmasi standardisasi penamaan item menu Bakwan Sayur (Bala-bala) dan Bakwan Pontianak untuk outlet Gulapadi Surabaya.\n\nPIC Terkait: A Akbil (SPV CCC), Keeen, Nure PR, Pa Fathin OM', photos: [] },
+      { id: 'ACT-20261111-07', date: '2026-11-11', location: 'Toko Donat Surabaya & Gulapadi Bandung', title: 'Aktivasi Visit Purpose Marketing Voucher Free Donat & Perencanaan ESB Order Bandung', status: 'Selesai', desc: '• Mengaktifkan dan memverifikasi visit purpose Marketing di ESB POS untuk pencatatan klaim voucher Free Donat 2 pcs di Toko Donat Surabaya.\n• Berkoordinasi dengan tim ESB terkait jadwal implementasi sistem ESB Order cabang Bandung pasca-penyelesaian mapping ERP.\n\nPIC Terkait: Raa (Kasir Donat Surabaya), Ekim (ESB Order)', photos: [] },
+      { id: 'ACT-20261114-08', date: '2026-11-14', location: 'Gulapadi Bandung', title: 'Identifikasi Kendala Koneksi Wi-Fi Perangkat CCTV Gulapadi Bandung', status: 'Selesai', desc: '• Menganalisis laporan perangkat CCTV EZVIZ Gulapadi Bandung yang berstatus offline pada aplikasi pemantauan.\n• Mengidentifikasi bahwa SSID jaringan Wi-Fi khusus segmen CCTV belum aktif/terbroadcast sehingga dijadwalkan konfigurasi ulang Access Point di lokasi.\n\nPIC Terkait: A Akbil (SPV CCC)', photos: [] },
+      { id: 'ACT-20261117-09', date: '2026-11-17', location: 'Pabrik Donat Surabaya, Tasikmalaya & CCC', title: 'Audit Sales Menu Recapitulation Report, Remote Support AnyDesk & Template ShopeeFood', status: 'Selesai', desc: '• Melakukan penarikan dan audit Sales Menu Recapitulation Report (akun GMSBPOSADMIN) untuk rekonsiliasi data produksi donat Surabaya.\n• Melakukan remote support PC operasional CCC via AnyDesk untuk perbaikan aplikasi kasir/backoffice.\n• Menyesuaikan template harga menu ShopeeFood cabang Tasikmalaya serta koordinasi alur pengiriman Internal Memo di grup komersial.\n\nPIC Terkait: Hanifah (Admin Produksi), A Akbil (SPV CCC), Alifah Hasna, Nure PR', photos: [] },
+      { id: 'ACT-20261119-10', date: '2026-11-19', location: 'Toko Donat UMB, Tasikmalaya, Garut & All Outlet', title: 'Setup Promo Opening UMB, Menu Paket Rombongan, Mapping Kemasan & Inisiasi ESO Garut', status: 'Selesai', desc: '• Menyiapkan button promo Opening Toko Donat Gulapadi UMB dan mengecek ketersediaan Menu Paket Rombongan di seluruh outlet.\n• Memisahkan mapping item packaging berbayar (box) dengan non-button (mika/plastik) di sistem POS agar stok terkontrol.\n• Memulai koordinasi teknis implementasi ESB Order (ESO) untuk cabang Warung Makan Gulapadi Garut.\n\nPIC Terkait: Nure PR, KGI-Teh Eva, Alifah Hasna, Ekim (ESB Order)', photos: [] },
+      { id: 'ACT-20261120-11', date: '2026-11-20', location: 'Gulapadi Surabaya, Tasikmalaya & CCC', title: 'Pemindahan Checker Kitchen Gerobak Surabaya, Setup Memo Event & Hak Akses Data', status: 'Selesai', desc: '• Memindahkan routing printer checker menu Mie Dok-Dok ke station gerobak di Gulapadi Surabaya untuk mempercepat alur penyajian.\n• Menyiapkan tombol transaksi event Catering DevFest Binus Surabaya, Bali Bae Beauty, dan Beauty Class Wardah Tasikmalaya.\n• Membagikan hak akses folder data operasional ke email SPV CCC.\n\nPIC Terkait: Pa Fathin OM, Erik Sandi, Nure PR, A Akbil (SPV CCC)', photos: [] },
+      { id: 'ACT-20261121-12', date: '2026-11-21', location: 'Pabrik Donat Surabaya, Tasikmalaya & Tuktuk', title: 'Setup Visit Purpose Waste Donat Polos, Penggabungan Button Tasik & PIN POS Tuktuk', status: 'Selesai', desc: '• Menambahkan visit purpose Waste beserta item Donat Polos untuk pencatatan produk gagal/waste di Pabrik Donat Surabaya.\n• Menggabungkan tampilan button menu & waste cabang Tasikmalaya, mengonfirmasi harga bundling donat Surabaya, serta memberikan akses PIN otorisasi POS ESB Tuktuk (1926).\n\nPIC Terkait: Hanifah (Admin Produksi), Alifah Hasna, Nure PR, A Akbil (SPV CCC)', photos: [] },
+      { id: 'ACT-20261124-13', date: '2026-11-24', location: 'Gulapadi Tasikmalaya', title: 'Pembuatan Button Transaksi Big Order Snack Box Wisuda Unper Tasikmalaya', status: 'Selesai', desc: '• Membuat dan mengonfigurasi tombol transaksi khusus Big Order Snack Box Wisuda Universitas Perjuangan (Unper) Tasikmalaya senilai Rp 35.000 (inclusive tax).\n• Melakukan koordinasi pengaturan komponen pajak bersama tim operasional cabang.\n\nPIC Terkait: Pa Taofik, KGI - Pa Fathin OM', photos: [] },
+      { id: 'ACT-20261125-14', date: '2026-11-25', location: 'Warung Makan Gulapadi Garut & Pabrik Donat Surabaya', title: 'Finalisasi MoM ESB Order Garut (70 Meja) & Audit Pembaruan Visit Mode PT GJS/GMJ', status: 'Selesai', desc: '• Menyepakati Minutes of Meeting (MoM) teknis ESB Order Warung Makan Gulapadi Garut untuk 70 meja stiker QR ukuran 8x8 cm (pembagian section A1–26, B1–19, C1–19).\n• Memverifikasi kesiapan tombol Snack Box Wisuda Unper serta melakukan audit sinkronisasi pembaruan mode visit POS (pemisahan transaksi PT GJS dan PT GMJ) di Pabrik Donat Surabaya.\n\nPIC Terkait: Ekim (ESB Order), Hanifah (Admin Produksi), Nure PR', photos: [] },
+      { id: 'ACT-20261127-15', date: '2026-11-27', location: 'Warung Makan Gulapadi Garut & Gulamanis Jatim', title: 'Aktivasi Sistem ESB Order Garut, Pengiriman Stiker QR & Setup Memo Event Yoga', status: 'Selesai', desc: '• Menyelesaikan pengisian form aktivasi & payment hingga sistem ESB Order Gulapadi Garut berstatus aktif.\n• Mengonfirmasi dimensi cetak stiker QR (8x8 cm) dan alamat pengiriman ke outlet Jl. Bank No. 11 Garut.\n• Mendelegasikan setup button memo event Yoga Class (The Good Circle & Klinik Edelweiss Gulamanis Jatim).\n\nPIC Terkait: Ekim (ESB Order), Nure PR, Aceng (Tim IT)', photos: [] },
+      { id: 'ACT-20261203-16', date: '2026-12-03', location: 'All Outlet Gulapadi & Collega Coffee', title: 'Koordinasi Memo Event Awal Desember & Button Non-Sales Denda Kerusakan Properti', status: 'Selesai', desc: '• Mengawal pembuatan tombol transaksi untuk 5 memo event awal Desember: Open Booth Padel Bupati Cup, Penukaran Tiket Efestaphoria Surabaya, Open Booth SD GIS, Wedding Stall Dela, dan Rumah Amal Salman.\n• Membuat button non-sales Denda Kerusakan Properti senilai Rp 150.000 di seluruh cabang untuk pencatatan ganti rugi inventaris.\n\nPIC Terkait: Nure PR, Aceng (Tim IT), Pa Taofik', photos: [] },
+      { id: 'ACT-20261204-17', date: '2026-12-04', location: 'Gulapadi Bandung (Kasir & Perangkat Tuktuk 01 / GPI)', title: 'Setup Button Khusus Masjid Salman ITB & Event KEUKEN pada Perangkat Tuktuk 01', status: 'Selesai', desc: '• Menyiapkan dan memverifikasi button khusus pesanan Masjid Salman ITB (donat Rp 5.000 ex tax) pada POS kasir utama.\n• Menyiapkan tombol khusus event KEUKEN (donat Rp 8.500) pada perangkat mobile Tuktuk 01 (tab GPI), beserta dukungan memo Yoga Flow and Glow dan Stall Engagement Sabil.\n\nPIC Terkait: Dela - KGI, Nure PR, Aceng (Tim IT)', photos: [] },
+      { id: 'ACT-20261206-18', date: '2026-12-06', location: 'Outlet Gulapadi / Collega', title: 'Penanganan Selisih Harga Menu GrabFood dengan Sistem ESB POS', status: 'Selesai', desc: '• Menindaklanjuti laporan ketidaksesuaian harga jual menu pada aplikasi GrabFood dibandingkan dengan master harga sistem ESB POS.\n• Mengoordinasikan pembaruan dan sinkronisasi tarif menu agar margin platform online sesuai ketentuan.\n\nPIC Terkait: Atria Mutiara, Aceng (Tim IT)', photos: [] },
+      { id: 'ACT-20261207-19', date: '2026-12-07', location: 'Warung Makan Gulapadi Garut', title: 'Pelaksanaan Online Set Up & Training ESB Order PT. Gulapadi Nusantara Utama', status: 'On Progress', desc: '• Koordinasi dan pelaksanaan sesi Online Set Up & Training implementasi ESB Order untuk Warung Makan Gulapadi Garut (pukul 14.00–15.00 WIB via Google Meet) bersama tim ESB dan Area Manager.\n• Materi mencakup pengujian alur scan QR meja, penerimaan pesanan di kasir/kitchen, serta simulasi metode pembayaran digital.\n\nPIC Terkait: Ekim (ESB Order), Tim Scheduler ESB', photos: [] }
+    ];
+
+    const businessUnits = [
+      { name: 'Warung Makan Gulapadi Bandung' }, { name: 'Toko Donat Summarecon' }, { name: 'Toko Donat Bandung' },
+      { name: 'Pabrik Donat Bandung' }, { name: 'Collega Coffee' }, { name: 'CCC' }, { name: 'Serhaya' },
+      { name: 'Warung Makan Gulapadi Garut' }, { name: 'Gulapadi Tasikmalaya' }, { name: 'Toko Donat Singaparna' },
+      { name: 'Warung Makan Gulapadi Surabaya' }, { name: 'Toko Donat Surabaya' }, { name: 'Pabrik Donat Surabaya' },
+      { name: 'Keamanan Jatim' }
+    ];
+
+    let appState = {
+      meta: {
+        title: 'LAPORAN DOKUMENTASI KEGIATAN PEKERJAAN IT',
+        company: 'PT. KOLEGA GRUP INDONESIA & PT. GULAPADI NUSANTARA UTAMA',
+        periodFilter: 'ALL',
+        author: 'Rahman Ramadhan',
+        role: 'IT Support Specialist',
+        signDate: 'Bandung, 7 Desember 2026',
+        supervisor: 'Management / General Manager'
+      },
+      activities: []
+    };
+
+    let draftPhotos = [];
+    let currentReportTab = 'list';
+    let metaSaveTimer = null;
+    let hasAutoMergedOnce = false;
+
+    function refreshIcons() { if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons(); }
+
+    window.toggleSidebar = function(open) {
+      document.getElementById('appSidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('mobileOverlay').classList.toggle('hidden', !open);
+    };
+
+    function checkUserSession() {
+      const raw = localStorage.getItem('kgi_portal_session') || sessionStorage.getItem('kgi_portal_session');
+      if (!raw) { window.location.href = 'login.html?logout=1'; return; }
+      try {
+        const user = JSON.parse(raw);
+        const fullName = user.name || 'Rahman Ramadhan';
+        document.getElementById('sbUserName').textContent = fullName;
+        document.getElementById('sbUserRole').textContent = user.role || 'IT Support';
+        document.getElementById('sbUserAvatar').textContent = fullName.charAt(0).toUpperCase();
+      } catch (e) {}
+    }
+
+    window.logoutPortal = function() {
+      localStorage.removeItem('kgi_portal_session');
+      sessionStorage.removeItem('kgi_portal_session');
+      window.location.href = 'login.html?logout=1';
+    };
+
+    function updateAppsScriptBadge() {
+      const badge = document.getElementById('sidebarConnBadge');
+      const url = localStorage.getItem(STORAGE_KEY_URL) || "";
+      if (url.trim() !== "") {
+        badge.className = "inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-600";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Terhubung</span>`;
+      } else {
+        badge.className = "inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-600";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>Offline</span>`;
+      }
+    }
+
+    window.openUrlConfigModal = function() {
+      document.getElementById('appsScriptUrlInput').value = localStorage.getItem(STORAGE_KEY_URL) || "";
+      document.getElementById('urlConfigModal').classList.remove('hidden');
+    };
+    window.closeUrlConfigModal = function() { document.getElementById('urlConfigModal').classList.add('hidden'); };
+    window.saveAppsScriptUrl = function(e) {
+      e.preventDefault();
+      localStorage.setItem(STORAGE_KEY_URL, document.getElementById('appsScriptUrlInput').value.trim());
+      updateAppsScriptBadge();
+      window.closeUrlConfigModal();
+    };
+
+    function updateRtdbBadge(state, label) {
+      const el = document.getElementById('rtdbStatusBadge');
+      if (!el) return;
+      if (state === 'ok') {
+        el.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-600';
+        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>${label || 'Terhubung'}</span>`;
+      } else if (state === 'syncing') {
+        el.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-600';
+        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>${label || 'Menyinkronkan'}</span>`;
+      } else {
+        el.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium text-red-600';
+        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-red-500"></span><span>${label || 'Error'}</span>`;
+      }
+    }
+
+    window.syncMissingDefaultActivities = async function(manualTrigger = false) {
+      const existingIds = new Set(appState.activities.map(a => a.id));
+      const updates = {};
+      let addedCount = 0;
+
+      for (const item of DEFAULT_MAPPED_ACTIVITIES) {
+        if (!existingIds.has(item.id)) {
+          updates[item.id] = item;
+          addedCount++;
+        }
+      }
+
+      if (addedCount > 0) {
+        updateRtdbBadge('syncing', `Menambahkan ${addedCount} data...`);
+        await update(REF_ACTIVITIES, updates);
+        updateRtdbBadge('ok', 'Terhubung');
+        if (manualTrigger) alert(`Berhasil menambahkan ${addedCount} kegiatan November – Desember ke Realtime Database!`);
+      } else if (manualTrigger) {
+        alert('Seluruh 19 kegiatan November – Desember sudah lengkap di Realtime Database.');
+      }
+    };
+
+    function initRealtimeCloud() {
+      onValue(REF_META, (snap) => {
+        if (snap.exists()) {
+          appState.meta = { ...appState.meta, ...snap.val() };
+          syncInputsFromState();
+          window.renderAllViews();
+        }
+      }, () => updateRtdbBadge('err', 'Gagal Koneksi'));
+
+      onValue(REF_ACTIVITIES, async (snapshot) => {
+        const val = snapshot.val() || {};
+        const list = Object.values(val);
+        list.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        appState.activities = list;
+        window.renderAllViews();
+        updateRtdbBadge('ok', 'Terhubung');
+
+        if (!hasAutoMergedOnce) {
+          hasAutoMergedOnce = true;
+          await window.syncMissingDefaultActivities(false);
+        }
+      }, () => updateRtdbBadge('err', 'Akses Ditolak'));
+    }
+
+    window.switchReportTab = function(tabName) {
+      currentReportTab = tabName;
+      ['list', 'form', 'meta', 'preview'].forEach(t => {
+        document.getElementById(`rview-${t}`).classList.toggle('hidden', t !== tabName);
+        const btn = document.getElementById(`rtab-${t}`);
+        if (btn) btn.classList.toggle('active', t === tabName);
+      });
+      window.renderAllViews();
+    };
+
+    window.openNewItActivity = function(preselectedOutlet = '') {
+      window.resetActivityForm();
+      if (preselectedOutlet) document.getElementById('actLocation').value = preselectedOutlet;
+      window.switchReportTab('form');
+    };
+
+    function formatTanggalIndo(isoDate) {
+      if (!isoDate) return '-';
+      const bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parseInt(parts[2], 10)} ${bulan[parseInt(parts[1], 10) - 1] || parts[1]} ${parts[0]}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = new Image();
+          img.onload = function() {
+            const canvas = document.createElement('canvas');
+            const maxW = 900;
+            const scale = Math.min(1, maxW / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.75));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.handlePhotoFiles = async function(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      for (const file of files) {
+        const dataUrl = await compressImageFile(file);
+        const defaultCaption = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ');
+        draftPhotos.push({ dataUrl, caption: defaultCaption });
+      }
+      event.target.value = '';
+      renderDraftPhotos();
+    };
+
+    function renderDraftPhotos() {
+      const container = document.getElementById('draftPhotosContainer');
+      if (draftPhotos.length === 0) {
+        container.innerHTML = `<p class="col-span-full text-xs text-zinc-400 py-3 text-center">Belum ada foto dokumentasi yang dipilih.</p>`;
+        return;
+      }
+      container.innerHTML = draftPhotos.map((p, idx) => `
+        <div class="bg-white border border-zinc-200 rounded-md p-2 space-y-2 relative">
+          <img src="${p.dataUrl}" alt="Preview" class="w-full h-32 object-cover rounded bg-zinc-100">
+          <input type="text" value="${escapeHtml(p.caption)}" oninput="window.updateDraftCaption(${idx}, this.value)" placeholder="Keterangan foto..." class="w-full text-xs border border-zinc-200 rounded px-2.5 py-1">
+          <button type="button" onclick="window.removeDraftPhoto(${idx})" class="absolute top-3 right-3 bg-red-600 text-white text-[11px] font-bold w-5 h-5 rounded-full">✕</button>
+        </div>
+      `).join('');
+    }
+
+    window.updateDraftCaption = function(idx, val) { if (draftPhotos[idx]) draftPhotos[idx].caption = val; };
+    window.removeDraftPhoto = function(idx) { draftPhotos.splice(idx, 1); renderDraftPhotos(); };
+
+    window.handleSaveActivity = async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmitActivity');
+      const origLabel = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan ke Cloud...';
+
+      const editId = document.getElementById('editActivityId').value;
+      const itemObj = {
+        id: editId || ('ACT-' + Date.now()),
+        date: document.getElementById('actDate').value,
+        location: document.getElementById('actLocation').value.trim(),
+        title: document.getElementById('actTitle').value.trim(),
+        status: document.getElementById('actStatus').value,
+        desc: document.getElementById('actDesc').value.trim(),
+        photos: JSON.parse(JSON.stringify(draftPhotos))
+      };
+
+      try {
+        updateRtdbBadge('syncing', 'Menyimpan...');
+        await set(ref(rtdb, `portal_report_it/activities/${itemObj.id}`), itemObj);
+        window.resetActivityForm();
+        window.switchReportTab('list');
+      } catch (err) {
+        alert('Gagal menyimpan ke Realtime Database: ' + err.message);
+        updateRtdbBadge('err', 'Gagal Simpan');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origLabel;
+      }
+    };
+
+    window.editActivity = function(id) {
+      const item = appState.activities.find(a => a.id === id);
+      if (!item) return;
+      document.getElementById('editActivityId').value = item.id;
+      document.getElementById('actDate').value = item.date;
+      document.getElementById('actLocation').value = item.location;
+      document.getElementById('actTitle').value = item.title;
+      document.getElementById('actStatus').value = item.status;
+      document.getElementById('actDesc').value = item.desc;
+      draftPhotos = JSON.parse(JSON.stringify(item.photos || []));
+      renderDraftPhotos();
+      document.getElementById('formActivityHeading').textContent = 'Edit Kegiatan & Dokumentasi Pekerjaan IT';
+      document.getElementById('btnSubmitActivity').textContent = 'Simpan Perubahan';
+      document.getElementById('btnCancelEdit').classList.remove('hidden');
+      window.switchReportTab('form');
+    };
+
+    window.deleteActivity = async function(id) {
+      if (!confirm('Hapus kegiatan ini dari Realtime Database?')) return;
+      try {
+        updateRtdbBadge('syncing', 'Menghapus...');
+        await remove(ref(rtdb, `portal_report_it/activities/${id}`));
+      } catch (err) {
+        alert('Gagal menghapus: ' + err.message);
+      }
+    };
+
+    window.resetActivityForm = function() {
+      document.getElementById('activityForm').reset();
+      document.getElementById('editActivityId').value = '';
+      document.getElementById('actDate').value = new Date().toISOString().split('T')[0];
+      draftPhotos = [];
+      renderDraftPhotos();
+      document.getElementById('formActivityHeading').textContent = 'Input Kegiatan & Dokumentasi Pekerjaan IT';
+      document.getElementById('btnSubmitActivity').textContent = 'Simpan ke Cloud';
+      document.getElementById('btnCancelEdit').classList.add('hidden');
+    };
+
+    window.syncQuickPeriod = function(val) {
+      document.getElementById('periodFilter').value = val;
+      document.getElementById('previewPeriodQuick').value = val;
+      document.getElementById('listMonthFilter').value = val;
+      window.saveAndRender();
+    };
+
+    window.saveAndRender = function() {
+      appState.meta.title = document.getElementById('metaTitle').value;
+      appState.meta.company = document.getElementById('metaCompany').value;
+      appState.meta.periodFilter = document.getElementById('periodFilter').value;
+      appState.meta.author = document.getElementById('metaAuthor').value;
+      appState.meta.role = document.getElementById('metaRole').value;
+      appState.meta.signDate = document.getElementById('metaSignDate').value;
+      appState.meta.supervisor = document.getElementById('metaSupervisor').value;
+
+      document.getElementById('previewPeriodQuick').value = appState.meta.periodFilter;
+      document.getElementById('listMonthFilter').value = appState.meta.periodFilter;
+      window.renderAllViews();
+
+      clearTimeout(metaSaveTimer);
+      metaSaveTimer = setTimeout(async () => {
+        try {
+          updateRtdbBadge('syncing', 'Menyimpan kop...');
+          await set(REF_META, appState.meta);
+          updateRtdbBadge('ok', 'Terhubung');
+        } catch (err) { console.error(err); }
+      }, 600);
+    };
+
+    function syncInputsFromState() {
+      document.getElementById('metaTitle').value = appState.meta.title || '';
+      document.getElementById('metaCompany').value = appState.meta.company || '';
+      document.getElementById('periodFilter').value = appState.meta.periodFilter || 'ALL';
+      document.getElementById('previewPeriodQuick').value = appState.meta.periodFilter || 'ALL';
+      document.getElementById('listMonthFilter').value = appState.meta.periodFilter || 'ALL';
+      document.getElementById('metaAuthor').value = appState.meta.author || '';
+      document.getElementById('metaRole').value = appState.meta.role || '';
+      document.getElementById('metaSignDate').value = appState.meta.signDate || '';
+      document.getElementById('metaSupervisor').value = appState.meta.supervisor || '';
+    }
+
+    window.renderAllViews = function() {
+      const m = appState.meta;
+      const total = appState.activities.length;
+      const novCount = appState.activities.filter(a => (a.date || '').startsWith('2026-11')).length;
+      const decCount = appState.activities.filter(a => (a.date || '').startsWith('2026-12')).length;
+
+      document.getElementById('sidebarReportCount').textContent = total;
+      document.getElementById('tabListCount').textContent = total;
+
+      const searchQ = (document.getElementById('itSearchInput')?.value || '').toLowerCase();
+      const filtered = appState.activities.filter(a => {
+        const matchMonth = m.periodFilter === 'ALL' ? true : (a.date || '').startsWith(m.periodFilter);
+        const matchQ = !searchQ || `${a.location} ${a.title} ${a.desc} ${a.status}`.toLowerCase().includes(searchQ);
+        return matchMonth && matchQ;
+      });
+
+      const listEl = document.getElementById('rtdbActivityList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="p-10 text-center text-xs text-zinc-400">Belum ada kegiatan yang sesuai filter.</div>`;
+      } else {
+        listEl.innerHTML = filtered.map((item, idx) => {
+          const photoCount = (item.photos || []).length;
+          const dotColor = item.status === 'Selesai' ? 'bg-emerald-500' : 'bg-amber-500';
+          return `
+            <div class="p-4 sm:px-5 hover:bg-zinc-50/70 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="space-y-1.5 min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="font-mono-code font-semibold text-zinc-400">#${idx + 1}</span>
+                  <span class="font-mono-code text-zinc-600">${formatTanggalIndo(item.date)}</span>
+                  <span class="text-zinc-300">•</span>
+                  <span class="font-semibold text-[#154652]">${escapeHtml(item.location)}</span>
+                  <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-zinc-600 bg-zinc-100 px-2 py-0.5 rounded">
+                    <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span><span>${escapeHtml(item.status)}</span>
+                  </span>
+                </div>
+                <h3 class="text-sm font-semibold text-zinc-900">${escapeHtml(item.title)}</h3>
+                <p class="text-xs text-zinc-500 line-clamp-2 leading-relaxed">${escapeHtml(item.desc)}</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[11px] font-mono-code text-zinc-500 bg-zinc-100 px-2 py-1 rounded mr-1">${photoCount} foto</span>
+                <button type="button" onclick="window.editActivity('${item.id}')" class="h-7 px-2.5 rounded border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-700">Edit</button>
+                <button type="button" onclick="window.deleteActivity('${item.id}')" class="h-7 px-2.5 rounded border border-zinc-200 bg-white hover:bg-red-50 text-xs font-medium text-red-600">Hapus</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('viewTitle').textContent = m.title || 'LAPORAN DOKUMENTASI KEGIATAN PEKERJAAN IT';
+      document.getElementById('viewCompany').textContent = m.company || 'PT. KOLEGA GRUP INDONESIA';
+      document.getElementById('viewAuthor').textContent = m.author || '-';
+      document.getElementById('viewRole').textContent = m.role || '-';
+      document.getElementById('viewSignDate').textContent = m.signDate || '-';
+      document.getElementById('viewSignAuthor').textContent = m.author || '-';
+      document.getElementById('viewSignRole').textContent = m.role || '-';
+      document.getElementById('viewSignSupervisor').textContent = m.supervisor || '-';
+
+      const periodMap = { 'ALL': 'November – Desember 2026', '2026-11': 'November 2026', '2026-12': 'Desember 2026' };
+      document.getElementById('viewPeriodLabel').textContent = periodMap[m.periodFilter] || 'November – Desember 2026';
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statNov').textContent = novCount;
+      document.getElementById('statDec').textContent = decCount;
+      document.getElementById('viewTotalCount').textContent = `${filtered.length} Kegiatan`;
+
+      const previewList = document.getElementById('activitiesReportList');
+      if (filtered.length === 0) {
+        previewList.innerHTML = `<div class="border border-dashed border-zinc-200 rounded-lg p-8 text-center text-xs text-zinc-400">Belum ada kegiatan pada periode ini.</div>`;
+      } else {
+        previewList.innerHTML = filtered.map((item, index) => {
+          const photosHtml = (item.photos && item.photos.length > 0)
+            ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+                ${item.photos.map(p => `
+                  <figure class="border border-zinc-200 rounded-lg overflow-hidden bg-zinc-50 break-inside-avoid">
+                    <img src="${p.dataUrl}" alt="${escapeHtml(p.caption)}" class="w-full h-48 object-cover">
+                    <figcaption class="px-3 py-1.5 text-[11px] font-medium text-zinc-600 text-center bg-white border-t border-zinc-100">${escapeHtml(p.caption || 'Dokumentasi Kegiatan')}</figcaption>
+                  </figure>
+                `).join('')}
+              </div>`
+            : '';
+
+          return `
+            <article class="border border-zinc-200 rounded-lg p-5 bg-white space-y-2.5 break-inside-avoid">
+              <div class="flex items-start justify-between gap-3 border-b border-zinc-100 pb-2.5">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <span class="bg-[#154652] text-white text-[10px] font-bold px-2 py-0.5 rounded">#${index + 1}</span>
+                    <span class="text-xs font-semibold text-zinc-700">${formatTanggalIndo(item.date)}</span>
+                    <span class="text-zinc-300">•</span>
+                    <span class="text-xs font-semibold text-[#154652]">${escapeHtml(item.location)}</span>
+                  </div>
+                  <h3 class="text-sm font-bold text-zinc-900">${escapeHtml(item.title)}</h3>
+                </div>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-zinc-100 text-zinc-700 border border-zinc-200 shrink-0">${escapeHtml(item.status)}</span>
+              </div>
+              <p class="text-xs text-zinc-700 leading-relaxed whitespace-pre-line">${escapeHtml(item.desc)}</p>
+              ${photosHtml}
+            </article>
+          `;
+        }).join('');
+      }
+      refreshIcons();
+    };
+
+    window.downloadPdfDirect = async function(btnEl) {
+      if (typeof html2pdf === 'undefined') return alert('Library PDF sedang dimuat, coba sesaat lagi.');
+      const originalText = btnEl ? btnEl.innerHTML : '';
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Memproses PDF...'; }
+      if (currentReportTab !== 'preview') window.switchReportTab('preview');
+      await new Promise(resolve => setTimeout(resolve, 250));
+
+      const element = document.getElementById('reportSheet');
+      const periodSuffix = { 'ALL': 'Nov_Des_2026', '2026-11': 'November_2026', '2026-12': 'Desember_2026' }[appState.meta.periodFilter] || 'Nov_Des_2026';
+      document.body.classList.add('pdf-export-mode');
+
+      try {
+        await html2pdf().set({
+          margin: [12, 10, 12, 10],
+          filename: `Report_Pekerjaan_IT_${periodSuffix}.pdf`,
+          image: { type: 'jpeg', quality: 0.92 },
+          html2canvas: { scale: 2, useCORS: true, letterRendering: true, scrollY: 0 },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+          pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+        }).from(element).save();
+      } catch (err) {
+        alert('Gagal membuat PDF: ' + err.message);
+      } finally {
+        document.body.classList.remove('pdf-export-mode');
+        if (btnEl) { btnEl.disabled = false; btnEl.innerHTML = originalText; }
+      }
+    };
+
+    window.exportBackupJson = function() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Backup_Report_IT_RTDB_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+    };
+
+    window.importBackupJson = async function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const rootData = parsed.portal_report_it ? parsed.portal_report_it : parsed;
+
+          let activitiesMap = {};
+          if (Array.isArray(rootData.activities)) {
+            for (const act of rootData.activities) { if (act && act.id) activitiesMap[act.id] = act; }
+          } else if (rootData.activities && typeof rootData.activities === 'object') {
+            activitiesMap = rootData.activities;
+          } else {
+            const vals = Object.values(rootData);
+            if (vals.length > 0 && vals[0] && vals[0].title) activitiesMap = rootData;
+          }
+
+          const count = Object.keys(activitiesMap).length;
+          if (count === 0) return alert('Format JSON tidak dikenali atau tidak berisi data kegiatan.');
+
+          updateRtdbBadge('syncing', `Mengunggah ${count} data...`);
+          await set(ref(rtdb, 'portal_report_it'), {
+            meta: rootData.meta || appState.meta,
+            activities: activitiesMap
+          });
+          updateRtdbBadge('ok', 'Terhubung');
+          alert(`Berhasil memulihkan ${count} kegiatan & foto ke Realtime Database!`);
+        } catch (err) {
+          alert('Gagal memulihkan JSON: ' + err.message);
+          updateRtdbBadge('err', 'Gagal Restore');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      checkUserSession();
+      document.getElementById('headerDate').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+      updateAppsScriptBadge();
+
+      document.getElementById('outletSuggestions').innerHTML = businessUnits.map(u => `<option value="${u.name}">`).join('') + `<option value="All Outlet Gulapadi & Collega Coffee">`;
+      syncInputsFromState();
+      renderDraftPhotos();
+      initRealtimeCloud();
+      refreshIcons();
+
+      const params = new URLSearchParams(window.location.search);
+      const tabParam = params.get('tab');
+      const outletParam = params.get('outlet');
+      if (outletParam) {
+        window.openNewItActivity(outletParam);
+      } else if (tabParam && ['list', 'form', 'meta', 'preview'].includes(tabParam)) {
+        if (tabParam === 'form') window.resetActivityForm();
+        window.switchReportTab(tabParam);
+      }
+    });
+  </script>
+</body>
+</html>
