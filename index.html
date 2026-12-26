@@ -16,122 +16,148 @@
     }
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #F6F7F9;
+      background-color: #F8FAFC;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.04) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(21, 70, 82, 0.05) 0px, transparent 50%);
       color: #0F172A;
       -webkit-font-smoothing: antialiased;
     }
     .font-mono-code { font-family: 'JetBrains Mono', monospace; }
 
-    /* Subtle architectural top backdrop */
+    /* Modern dark-slate hero backdrop with subtle architectural grid */
     .top-backdrop {
-      background-color: #0C2229;
+      background-color: #0B1120;
       background-image:
-        radial-gradient(at 100% 0%, rgba(21, 70, 82, 0.85) 0px, transparent 55%),
-        radial-gradient(at 0% 100%, rgba(16, 48, 58, 0.95) 0px, transparent 50%);
+        radial-gradient(at 85% 0%, rgba(37, 99, 235, 0.25) 0px, transparent 55%),
+        radial-gradient(at 15% 100%, rgba(21, 70, 82, 0.45) 0px, transparent 55%),
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
     }
 
-    /* Clean architectural portal cards */
+    /* Elevated architectural portal cards */
     .portal-card {
       background: #FFFFFF;
       border: 1px solid #E2E8F0;
-      border-radius: 16px;
-      transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
-                  box-shadow 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
-                  border-color 0.22s ease;
+      border-radius: 20px;
+      box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.03),
+                  0 2px 4px -2px rgba(15, 23, 42, 0.02);
+      transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+                  box-shadow 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+                  border-color 0.28s ease;
     }
     .portal-card:not(.card-locked):hover {
-      transform: translateY(-4px);
-      border-color: #CBD5E1;
-      box-shadow: 0 18px 32px -12px rgba(15, 23, 42, 0.08),
-                  0 4px 10px -4px rgba(15, 23, 42, 0.04);
+      transform: translateY(-6px);
+      border-color: #94A3B8;
+      box-shadow: 0 24px 40px -16px rgba(15, 23, 42, 0.12),
+                  0 8px 16px -6px rgba(15, 23, 42, 0.05);
     }
+
+    .glass-stat {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+    }
+
+    @keyframes pulse-soft {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(1.15); }
+    }
+    .live-dot { animation: pulse-soft 2s ease-in-out infinite; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <!-- TOP NAVIGATION -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-slate-200/70">
     <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
-      <a href="index.html" class="flex items-center gap-3.5 no-underline">
-        <img src="kgi@3x.png" alt="Collega Group" class="h-10 w-auto object-contain"
+      <a href="index.html" class="flex items-center gap-3.5 no-underline group">
+        <img src="kgi@3x.png" alt="Collega Group" class="h-10 w-auto object-contain transition-transform group-hover:scale-105"
              onerror="this.style.display='none'; document.getElementById('navFallbackLogo').classList.remove('hidden');">
-        <div id="navFallbackLogo" class="hidden flex items-center gap-2">
-          <div class="w-8 h-8 rounded-lg bg-[#154652] text-[#E5C687] font-extrabold flex items-center justify-center text-sm">C</div>
-          <span class="font-extrabold text-base tracking-wider text-[#154652]">COLLEGA</span>
+        <div id="navFallbackLogo" class="hidden flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0F172A] to-[#154652] text-[#E5C687] font-extrabold flex items-center justify-center text-sm shadow-sm">C</div>
+          <span class="font-extrabold text-base tracking-wider text-slate-900">COLLEGA</span>
         </div>
-        <div class="h-5 w-[1px] bg-slate-200 hidden sm:block"></div>
+        <div class="h-6 w-[1px] bg-slate-200 hidden sm:block"></div>
         <div class="hidden sm:block leading-tight">
-          <span class="block text-xs font-bold text-slate-900 tracking-wide">PT. KOLEGA GRUP INDONESIA</span>
-          <span class="block text-[11px] text-slate-500">Enterprise Internal Portal</span>
+          <span class="block text-xs font-extrabold text-slate-900 tracking-wide">PT. KOLEGA GRUP INDONESIA</span>
+          <span class="block text-[11px] font-medium text-slate-500">Enterprise Internal Portal</span>
         </div>
       </a>
 
       <div class="flex items-center gap-3">
-        <div id="activeSessionBanner" class="hidden items-center gap-2 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-lg">
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <div id="activeSessionBanner" class="hidden items-center gap-2.5 bg-slate-50 border border-slate-200/90 px-3.5 py-1.5 rounded-xl shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 live-dot"></span>
           <span class="text-xs font-semibold text-slate-800"><span id="sessionUserLabel">-</span></span>
-          <a id="sessionDashboardLink" href="#" class="ml-1 text-xs font-bold text-[#154652] hover:underline">Buka Dashboard →</a>
-          <button type="button" onclick="logoutPortal()" class="ml-1.5 pl-2 border-l border-slate-300 text-xs font-semibold text-rose-600 hover:underline">
+          <a id="sessionDashboardLink" href="#" class="ml-1 text-xs font-bold text-blue-600 hover:text-blue-700 hover:underline">Buka Dashboard →</a>
+          <button type="button" onclick="logoutPortal()" class="ml-1.5 pl-2.5 border-l border-slate-300 text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline">
             Keluar
           </button>
         </div>
 
-        <span class="hidden md:inline-flex items-center gap-1.5 text-[11px] font-mono-code text-slate-500 bg-slate-100 px-2.5 py-1.5 rounded-lg border border-slate-200/80">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        <span class="hidden md:inline-flex items-center gap-2 text-[11px] font-mono-code font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200/70 shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 live-dot"></span>
           <span>14 OUTLET TERHUBUNG</span>
         </span>
       </div>
     </div>
   </header>
 
-  <!-- COMPACT EXECUTIVE HEADER BAND -->
-  <section class="top-backdrop text-white border-b border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-8 py-10 sm:py-12 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-      <div class="space-y-2.5 max-w-2xl">
-        <div class="flex items-center gap-2 text-[11px] font-mono-code font-semibold tracking-wider text-[#E5C687] uppercase">
+  <!-- EXECUTIVE HERO HEADER BAND -->
+  <section class="top-backdrop text-white border-b border-slate-800/80 relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 py-12 sm:py-16 relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+      <div class="space-y-4 max-w-2xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-[11px] font-mono-code font-semibold tracking-wider text-[#E5C687] uppercase">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#E5C687]"></span>
           <span>Collega Group</span>
           <span class="text-white/30">•</span>
           <span>Gulapadi</span>
           <span class="text-white/30">•</span>
           <span>Pabrik Donat</span>
         </div>
-        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
-          Portal Operasional & Administrasi Internal
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.15]">
+          Portal Operasional &<br class="hidden sm:inline" /> Administrasi Internal
         </h1>
-        <p id="divisionHelperText" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <p id="divisionHelperText" class="text-sm sm:text-base text-slate-300/90 leading-relaxed max-w-xl">
           Pilih layanan atau divisi kerja Anda di bawah ini untuk mengakses formulir pengajuan dan dashboard operasional.
         </p>
       </div>
 
-      <div class="flex items-center gap-6 text-xs text-slate-300 border-t lg:border-t-0 pt-4 lg:pt-0 border-white/10 shrink-0">
-        <div>
-          <span class="block text-[10px] font-mono-code uppercase text-slate-400">Wilayah Operasi</span>
-          <span class="font-semibold text-white">Bandung • Priangan • Jatim</span>
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+        <div class="glass-stat px-4 py-3.5 rounded-2xl">
+          <span class="block text-[10px] font-mono-code uppercase tracking-wider text-slate-400 mb-0.5">Wilayah Operasi</span>
+          <span class="text-sm font-bold text-white flex items-center gap-2">
+            <i data-lucide="map-pin" class="w-4 h-4 text-blue-400"></i>
+            Bandung • Priangan • Jatim
+          </span>
         </div>
-        <div class="h-7 w-[1px] bg-white/15"></div>
-        <div>
-          <span class="block text-[10px] font-mono-code uppercase text-slate-400">Sistem Terpadu</span>
-          <span class="font-semibold text-[#E5C687]">ESB POS & E-Office</span>
+        <div class="glass-stat px-4 py-3.5 rounded-2xl">
+          <span class="block text-[10px] font-mono-code uppercase tracking-wider text-slate-400 mb-0.5">Sistem Terpadu</span>
+          <span class="text-sm font-bold text-[#E5C687] flex items-center gap-2">
+            <i data-lucide="layers" class="w-4 h-4 text-[#E5C687]"></i>
+            ESB POS & E-Office
+          </span>
         </div>
       </div>
     </div>
   </section>
 
   <!-- MAIN PORTAL GRID (4 UNIFORM CARDS) -->
-  <main id="divisi-portal" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-10 sm:py-12">
+  <main id="divisi-portal" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 -mt-6 sm:-mt-8 pb-14 relative z-20">
 
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
 
       <!-- 1. DIVISI MARKETING -->
-      <article id="card-marketing" class="portal-card flex flex-col justify-between overflow-hidden">
-        <div class="h-1.5 w-full bg-amber-500"></div>
+      <article id="card-marketing" class="portal-card flex flex-col justify-between overflow-hidden group/card">
+        <div class="h-1.5 w-full bg-gradient-to-r from-amber-400 to-orange-500"></div>
         <div class="p-6 flex-1 flex flex-col justify-between space-y-6">
           <div class="space-y-4">
             <div class="flex items-center justify-between">
-              <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200/70 text-amber-700 flex items-center justify-center">
+              <div class="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-200/80 text-amber-600 flex items-center justify-center shadow-sm group-hover/card:scale-105 transition-transform">
                 <i data-lucide="megaphone" class="w-5 h-5"></i>
               </div>
-              <span class="text-[10px] font-mono-code font-bold tracking-wider uppercase px-2.5 py-1 rounded-md bg-slate-100 text-slate-700">
+              <span class="text-[10px] font-mono-code font-bold tracking-wider uppercase px-2.5 py-1 rounded-lg bg-amber-50/80 border border-amber-200/60 text-amber-700">
                 DIVISI MARKETING
               </span>
             </div>
@@ -143,40 +169,46 @@
               </p>
             </div>
 
-            <ul class="space-y-2 pt-3 border-t border-slate-100 text-xs text-slate-600">
-              <li class="flex items-start gap-2">
-                <i data-lucide="check" class="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5"></i>
+            <ul class="space-y-2.5 pt-4 border-t border-slate-100 text-xs text-slate-600">
+              <li class="flex items-start gap-2.5">
+                <span class="w-4 h-4 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="check" class="w-2.5 h-2.5"></i>
+                </span>
                 <span>Ringkasan & Panduan Marketing</span>
               </li>
-              <li class="flex items-start gap-2">
-                <i data-lucide="check" class="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5"></i>
+              <li class="flex items-start gap-2.5">
+                <span class="w-4 h-4 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="check" class="w-2.5 h-2.5"></i>
+                </span>
                 <span>Form Pengajuan In-Memo & Promo</span>
               </li>
-              <li class="flex items-start gap-2">
-                <i data-lucide="check" class="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5"></i>
+              <li class="flex items-start gap-2.5">
+                <span class="w-4 h-4 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="check" class="w-2.5 h-2.5"></i>
+                </span>
                 <span>Direktori 14 Outlet & Katalog ESB</span>
               </li>
             </ul>
           </div>
 
           <a id="btn-marketing" href="login.html?divisi=marketing"
-             class="w-full h-10 px-4 rounded-xl bg-slate-900 hover:bg-amber-600 text-white text-xs font-bold inline-flex items-center justify-between transition no-underline group">
+             class="w-full h-11 px-4 rounded-xl bg-slate-900 hover:bg-amber-600 text-white text-xs font-bold inline-flex items-center justify-between transition-all shadow-sm no-underline group">
             <span>Masuk Divisi Marketing</span>
-            <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-white group-hover:translate-x-0.5 transition"></i>
+            <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-white group-hover:translate-x-1 transition-transform"></i>
           </a>
         </div>
       </article>
 
       <!-- 2. DIVISI BUSINESS DEVELOPMENT -->
-      <article id="card-bd" class="portal-card flex flex-col justify-between overflow-hidden">
-        <div class="h-1.5 w-full bg-indigo-600"></div>
+      <article id="card-bd" class="portal-card flex flex-col justify-between overflow-hidden group/card">
+        <div class="h-1.5 w-full bg-gradient-to-r from-indigo-500 to-blue-600"></div>
         <div class="p-6 flex-1 flex flex-col justify-between space-y-6">
           <div class="space-y-4">
             <div class="flex items-center justify-between">
-              <div class="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200/70 text-indigo-700 flex items-center justify-center">
+              <div class="w-11 h-11 rounded-2xl bg-indigo-50 border border-indigo-200/80 text-indigo-600 flex items-center justify-center shadow-sm group-hover/card:scale-105 transition-transform">
                 <i data-lucide="briefcase" class="w-5 h-5"></i>
               </div>
-              <span class="text-[10px] font-mono-code font-bold tracking-wider uppercase px-2.5 py-1 rounded-md bg-slate-100 text-slate-700">
+              <span class="text-[10px] font-mono-code font-bold tracking-wider uppercase px-2.5 py-1 rounded-lg bg-indigo-50/80 border border-indigo-200/60 text-indigo-700">
                 DIVISI BD
               </span>
             </div>
@@ -188,40 +220,46 @@
               </p>
             </div>
 
-            <ul class="space-y-2 pt-3 border-t border-slate-100 text-xs text-slate-600">
-              <li class="flex items-start gap-2">
-                <i data-lucide="check" class="w-3.5 h-3.5 text-indigo-600 shrink-0 mt-0.5"></i>
+            <ul class="space-y-2.5 pt-4 border-t border-slate-100 text-xs text-slate-600">
+              <li class="flex items-start gap-2.5">
+                <span class="w-4 h-4 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="check" class="w-2.5 h-2.5"></i>
+                </span>
                 <span>Dashboard & Rekap Proyek BD</span>
               </li>
-              <li class="flex items-start gap-2">
-                <i data-lucide="check" class="w-3.5 h-3.5 text-indigo-600 shrink-0 mt-0.5"></i>
+              <li class="flex items-start gap-2.5">
+                <span class="w-4 h-4 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="check" class="w-2.5 h-2.5"></i>
+                </span>
                 <span>Form Pre-Opening & Big Order</span>
               </li>
-              <li class="flex items-start gap-2">
-                <i data-lucide="check" class="w-3.5 h-3.5 text-indigo-600 shrink-0 mt-0.5"></i>
+              <li class="flex items-start gap-2.5">
+                <span class="w-4 h-4 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="check" class="w-2.5 h-2.5"></i>
+                </span>
                 <span>In-Memo ESB & Direktori Cabang</span>
               </li>
             </ul>
           </div>
 
           <a id="btn-bd" href="login.html?divisi=bd"
-             class="w-full h-10 px-4 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-bold inline-flex items-center justify-between transition no-underline group">
+             class="w-full h-11 px-4 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-bold inline-flex items-center justify-between transition-all shadow-sm no-underline group">
             <span>Masuk Divisi BD</span>
-            <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-white group-hover:translate-x-0.5 transition"></i>
+            <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-white group-hover:translate-x-1 transition-transform"></i>
           </a>
         </div>
       </article>
 
       <!-- 3. DIVISI IT OPERATIONS -->
-      <article id="card-it" class="portal-card flex flex-col justify-between overflow-hidden">
-        <div class="h-1.5 w-full bg-[#154652]"></div>
+      <article id="card-it" class="portal-card flex flex-col justify-between overflow-hidden group/card ring-1 ring-[#154652]/10">
+        <div class="h-1.5 w-full bg-gradient-to-r from-[#154652] to-cyan-600"></div>
         <div class="p-6 flex-1 flex flex-col justify-between space-y-6">
           <div class="space-y-4">
             <div class="flex items-center justify-between">
-              <div class="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200/70 text-[#154652] flex items-center justify-center">
+              <div class="w-11 h-11 rounded-2xl bg-teal-50 border border-teal-200/80 text-[#154652] flex items-center justify-center shadow-sm group-hover/card:scale-105 transition-transform">
                 <i data-lucide="cpu" class="w-5 h-5"></i>
               </div>
-              <span class="text-[10px] font-mono-code font-bold tracking-wider uppercase px-2.5 py-1 rounded-md bg-slate-100 text-slate-700">
+              <span class="text-[10px] font-mono-code font-bold tracking-wider uppercase px-2.5 py-1 rounded-lg bg-teal-50/80 border border-teal-200/60 text-[#154652]">
                 DIVISI IT
               </span>
             </div>
@@ -233,40 +271,46 @@
               </p>
             </div>
 
-            <ul class="space-y-2 pt-3 border-t border-slate-100 text-xs text-slate-600">
-              <li class="flex items-start gap-2">
-                <i data-lucide="check" class="w-3.5 h-3.5 text-[#154652] shrink-0 mt-0.5"></i>
+            <ul class="space-y-2.5 pt-4 border-t border-slate-100 text-xs text-slate-600">
+              <li class="flex items-start gap-2.5">
+                <span class="w-4 h-4 rounded-full bg-teal-100 text-[#154652] flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="check" class="w-2.5 h-2.5"></i>
+                </span>
                 <span>Command Center & ESB Master</span>
               </li>
-              <li class="flex items-start gap-2">
-                <i data-lucide="check" class="w-3.5 h-3.5 text-[#154652] shrink-0 mt-0.5"></i>
+              <li class="flex items-start gap-2.5">
+                <span class="w-4 h-4 rounded-full bg-teal-100 text-[#154652] flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="check" class="w-2.5 h-2.5"></i>
+                </span>
                 <span>Report Pekerjaan IT & Ekspor PDF</span>
               </li>
-              <li class="flex items-start gap-2">
-                <i data-lucide="check" class="w-3.5 h-3.5 text-[#154652] shrink-0 mt-0.5"></i>
+              <li class="flex items-start gap-2.5">
+                <span class="w-4 h-4 rounded-full bg-teal-100 text-[#154652] flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="check" class="w-2.5 h-2.5"></i>
+                </span>
                 <span>Manajemen Hak Akses & Monitoring Memo</span>
               </li>
             </ul>
           </div>
 
           <a id="btn-it" href="login.html?divisi=it"
-             class="w-full h-10 px-4 rounded-xl bg-[#154652] hover:bg-[#0E323B] text-white text-xs font-bold inline-flex items-center justify-between transition no-underline group">
+             class="w-full h-11 px-4 rounded-xl bg-gradient-to-r from-[#154652] to-[#0E323B] hover:from-[#0E323B] hover:to-[#081F25] text-white text-xs font-bold inline-flex items-center justify-between transition-all shadow-sm no-underline group">
             <span>Masuk Divisi IT</span>
-            <i data-lucide="arrow-right" class="w-4 h-4 text-[#E5C687] group-hover:translate-x-0.5 transition"></i>
+            <i data-lucide="arrow-right" class="w-4 h-4 text-[#E5C687] group-hover:translate-x-1 transition-transform"></i>
           </a>
         </div>
       </article>
 
       <!-- 4. PENGAJUAN DANA & REIMBURSE (BENTUK SERAGAM DENGAN KARTU LAIN) -->
-      <article id="card-reimburse" class="portal-card flex flex-col justify-between overflow-hidden">
-        <div class="h-1.5 w-full bg-emerald-600"></div>
+      <article id="card-reimburse" class="portal-card flex flex-col justify-between overflow-hidden group/card">
+        <div class="h-1.5 w-full bg-gradient-to-r from-emerald-500 to-teal-500"></div>
         <div class="p-6 flex-1 flex flex-col justify-between space-y-6">
           <div class="space-y-4">
             <div class="flex items-center justify-between">
-              <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/70 text-emerald-700 flex items-center justify-center">
+              <div class="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-600 flex items-center justify-center shadow-sm group-hover/card:scale-105 transition-transform">
                 <i data-lucide="wallet" class="w-5 h-5"></i>
               </div>
-              <span class="text-[10px] font-mono-code font-bold tracking-wider uppercase px-2.5 py-1 rounded-md bg-slate-100 text-slate-700">
+              <span class="text-[10px] font-mono-code font-bold tracking-wider uppercase px-2.5 py-1 rounded-lg bg-emerald-50/80 border border-emerald-200/60 text-emerald-700">
                 FINANCE & KLAIM
               </span>
             </div>
@@ -278,26 +322,32 @@
               </p>
             </div>
 
-            <ul class="space-y-2 pt-3 border-t border-slate-100 text-xs text-slate-600">
-              <li class="flex items-start gap-2">
-                <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i>
+            <ul class="space-y-2.5 pt-4 border-t border-slate-100 text-xs text-slate-600">
+              <li class="flex items-start gap-2.5">
+                <span class="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="check" class="w-2.5 h-2.5"></i>
+                </span>
                 <span>Pengajuan Dana Operasional & Kasbon</span>
               </li>
-              <li class="flex items-start gap-2">
-                <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i>
+              <li class="flex items-start gap-2.5">
+                <span class="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="check" class="w-2.5 h-2.5"></i>
+                </span>
                 <span>Klaim Reimburse Nota & Perjalanan</span>
               </li>
-              <li class="flex items-start gap-2">
-                <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i>
+              <li class="flex items-start gap-2.5">
+                <span class="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="check" class="w-2.5 h-2.5"></i>
+                </span>
                 <span>Akses Langsung Semua Karyawan</span>
               </li>
             </ul>
           </div>
 
           <a id="btn-reimburse" href="https://script.google.com/macros/s/AKfycbze4EBLbLtRxwsnu1JmxjQ267IfUfGK_npOyXLA5i9LXqiWanw-Qa06eBdClgKTa6BX/exec" target="_blank" rel="noopener noreferrer"
-             class="w-full h-10 px-4 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-xs font-bold inline-flex items-center justify-between transition no-underline group">
+             class="w-full h-11 px-4 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-xs font-bold inline-flex items-center justify-between transition-all shadow-sm no-underline group">
             <span>Buka Form Reimburse</span>
-            <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-400 group-hover:text-white group-hover:translate-x-0.5 transition"></i>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-400 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
           </a>
         </div>
       </article>
@@ -306,10 +356,10 @@
   </main>
 
   <!-- FOOTER -->
-  <footer class="bg-white border-t border-slate-200/80 py-5 mt-auto">
+  <footer class="bg-white/90 backdrop-blur-md border-t border-slate-200/80 py-6 mt-auto">
     <div class="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <span>© 2026 PT. Kolega Grup Indonesia & PT. Gulapadi Nusantara Utama</span>
-      <span class="font-mono-code text-[11px] text-slate-400">Internal Enterprise Workspace</span>
+      <span class="font-medium">© 2026 PT. Kolega Grup Indonesia & PT. Gulapadi Nusantara Utama</span>
+      <span class="font-mono-code text-[11px] text-slate-400 bg-slate-100 px-2.5 py-1 rounded-md">Internal Enterprise Workspace</span>
     </div>
   </footer>
 
@@ -370,7 +420,7 @@
                 btn.removeAttribute('href');
                 btn.setAttribute('aria-disabled', 'true');
                 btn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); });
-                btn.className = 'w-full h-10 px-4 rounded-xl bg-slate-200 text-slate-500 text-xs font-bold inline-flex items-center justify-between cursor-not-allowed';
+                btn.className = 'w-full h-11 px-4 rounded-xl bg-slate-200 text-slate-500 text-xs font-bold inline-flex items-center justify-between cursor-not-allowed';
                 btn.innerHTML = `<span>Terkunci (Divisi Lain)</span><i data-lucide="lock" class="w-3.5 h-3.5"></i>`;
               }
             });
