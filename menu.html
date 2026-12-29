@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Katalog & Harga Menu — Collega Group</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F8FAFC;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.04) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(21, 70, 82, 0.05) 0px, transparent 50%);
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+    .hero-banner {
+      background-color: #0B1120;
+      background-image:
+        radial-gradient(at 90% 10%, rgba(37, 99, 235, 0.25) 0px, transparent 50%),
+        radial-gradient(at 10% 90%, rgba(21, 70, 82, 0.5) 0px, transparent 50%),
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 30px 30px, 30px 30px;
+    }
+    .data-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 18px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 4px 12px -4px rgba(15, 23, 42, 0.04);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP NAVIGATION -->
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="index.html#katalog-menu" class="inline-flex items-center gap-2.5 text-xs font-bold text-slate-700 hover:text-slate-900 no-underline">
+        <span class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </span>
+        <span class="hidden sm:inline">Kembali ke Portal Utama</span>
+      </a>
+
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-code font-bold text-blue-700 bg-blue-50 border border-blue-200/70 px-2.5 py-1 rounded-lg">
+          <span id="headerBrandBadge">GULAPADI</span>
+        </span>
+        <span class="text-[11px] font-mono-code font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
+          <span id="headerChannelBadge">DINE IN</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO HEADER -->
+  <section class="hero-banner text-white border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="space-y-2">
+          <span class="inline-flex items-center gap-2 text-[10.5px] font-mono-code font-semibold tracking-wider text-sky-300 uppercase bg-white/10 border border-white/15 px-3 py-1 rounded-full">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            Database Terhubung Google Apps Script
+          </span>
+          <h1 id="pageTitle" class="text-2xl sm:text-4xl font-extrabold tracking-tight">Harga Menu Gulapadi</h1>
+          <p id="pageSubtitle" class="text-xs sm:text-sm text-slate-300">
+            Menampilkan daftar harga resmi untuk channel <strong class="text-white">Dine In</strong>.
+          </p>
+        </div>
+
+        <button type="button" onclick="loadMenuData()" class="h-10 px-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-bold inline-flex items-center gap-2 self-start md:self-auto transition">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-sky-300"></i>
+          <span>Muat Ulang Data</span>
+        </button>
+      </div>
+
+      <!-- TAB PILIHAN BRAND -->
+      <div class="flex flex-wrap items-center gap-2 pt-2">
+        <button type="button" onclick="setBrand('gulapadi')" id="brand-gulapadi" class="px-4 py-2 rounded-xl text-xs font-bold transition">GULAPADI</button>
+        <button type="button" onclick="setBrand('collega')" id="brand-collega" class="px-4 py-2 rounded-xl text-xs font-bold transition">COLLEGA</button>
+        <button type="button" onclick="setBrand('tokodonat')" id="brand-tokodonat" class="px-4 py-2 rounded-xl text-xs font-bold transition">TOKO DONAT</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-8 py-8 space-y-6 flex-1">
+
+    <!-- TAB CHANNEL (KATALOG + 4 CHANNEL HARGA) -->
+    <div class="data-card p-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" onclick="setChannel('menu')" id="ch-menu" class="px-3.5 py-2 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Katalog Menu
+        </button>
+        <button type="button" onclick="setChannel('dinein')" id="ch-dinein" class="px-3.5 py-2 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5">
+          <i data-lucide="utensils-crossed" class="w-3.5 h-3.5"></i> Dine In
+        </button>
+        <button type="button" onclick="setChannel('grabfood')" id="ch-grabfood" class="px-3.5 py-2 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5">
+          <i data-lucide="bike" class="w-3.5 h-3.5"></i> GrabFood
+        </button>
+        <button type="button" onclick="setChannel('gofood')" id="ch-gofood" class="px-3.5 py-2 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5">
+          <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> GoFood
+        </button>
+        <button type="button" onclick="setChannel('shopeefood')" id="ch-shopeefood" class="px-3.5 py-2 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5">
+          <i data-lucide="flame" class="w-3.5 h-3.5"></i> ShopeeFood
+        </button>
+      </div>
+
+      <div class="relative w-full sm:w-72">
+        <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+        <input type="text" id="searchInput" oninput="renderItems()" placeholder="Cari nama menu atau kategori..."
+          class="w-full h-9 text-xs border border-slate-200 rounded-xl pl-8 pr-3 bg-slate-50/70 focus:bg-white focus:outline-none focus:border-blue-500">
+      </div>
+    </div>
+
+    <!-- FILTER KATEGORI -->
+    <div id="categoryFilterBar" class="flex flex-wrap items-center gap-2 hidden"></div>
+
+    <!-- CONTAINER TABEL / EMPTY STATE -->
+    <div id="contentContainer" class="data-card overflow-hidden"></div>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200/80 py-5 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>© 2026 PT. Kolega Grup Indonesia & PT. Gulapadi Nusantara Utama</span>
+      <span class="font-mono-code text-[11px] text-slate-400 bg-slate-100 px-2.5 py-1 rounded-md">Menu & Pricing Directory</span>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // TEMPATKAN LINK GOOGLE APPS SCRIPT (/exec) ANDA DI SINI NANTI
+    // =========================================================================
+    const APPS_SCRIPT_URLS = {
+      gulapadi: "",   // Contoh: "https://script.google.com/macros/s/XXXX/exec"
+      collega: "",    // Contoh: "https://script.google.com/macros/s/XXXX/exec"
+      tokodonat: ""   // Contoh: "https://script.google.com/macros/s/XXXX/exec"
+    };
+
+    const BRAND_META = {
+      gulapadi: { label: 'GULAPADI', title: 'Menu Gulapadi' },
+      collega: { label: 'COLLEGA', title: 'Menu Collega' },
+      tokodonat: { label: 'TOKO DONAT', title: 'Menu Toko Donat' }
+    };
+
+    const CHANNEL_META = {
+      menu: { label: 'KATALOG MENU', title: 'Katalog Menu' },
+      dinein: { label: 'DINE IN', title: 'Dine In' },
+      grabfood: { label: 'GRABFOOD', title: 'GrabFood' },
+      gofood: { label: 'GOFOOD', title: 'GoFood' },
+      shopeefood: { label: 'SHOPEEFOOD', title: 'ShopeeFood' }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    let activeBrand = BRAND_META[params.get('brand')] ? params.get('brand') : 'gulapadi';
+    let activeChannel = CHANNEL_META[params.get('channel')] ? params.get('channel') : (params.get('view') === 'menu' ? 'menu' : 'dinein');
+    let activeCategory = 'ALL';
+    let allItems = [];
+
+    function updateUrl() {
+      const url = new URL(window.location);
+      url.searchParams.set('brand', activeBrand);
+      if (activeChannel === 'menu') {
+        url.searchParams.delete('channel');
+        url.searchParams.set('view', 'menu');
+      } else {
+        url.searchParams.delete('view');
+        url.searchParams.set('channel', activeChannel);
+      }
+      window.history.replaceState({}, '', url);
+    }
+
+    function setBrand(brand) {
+      activeBrand = brand;
+      activeCategory = 'ALL';
+      updateUrl();
+      syncHeaderUI();
+      loadMenuData();
+    }
+
+    function setChannel(channel) {
+      activeChannel = channel;
+      updateUrl();
+      syncHeaderUI();
+      renderItems();
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderCategoryPills();
+      renderItems();
+    }
+
+    function syncHeaderUI() {
+      const b = BRAND_META[activeBrand];
+      const c = CHANNEL_META[activeChannel];
+      document.getElementById('headerBrandBadge').textContent = b.label;
+      document.getElementById('headerChannelBadge').textContent = c.label;
+      document.getElementById('pageTitle').textContent = activeChannel === 'menu' ? b.title : `Harga ${b.title}`;
+      document.getElementById('pageSubtitle').innerHTML = activeChannel === 'menu'
+        ? `Menampilkan katalog lengkap <strong class="text-white">${b.label}</strong>.`
+        : `Menampilkan daftar harga resmi untuk channel <strong class="text-white">${c.title}</strong>.`;
+
+      Object.keys(BRAND_META).forEach(key => {
+        const el = document.getElementById(`brand-${key}`);
+        el.className = key === activeBrand
+          ? 'px-4 py-2 rounded-xl text-xs font-extrabold bg-blue-600 text-white shadow-md shadow-blue-600/30 transition'
+          : 'px-4 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-200 border border-white/10 transition';
+      });
+
+      Object.keys(CHANNEL_META).forEach(key => {
+        const el = document.getElementById(`ch-${key}`);
+        el.className = key === activeChannel
+          ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white transition inline-flex items-center gap-1.5'
+          : 'px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition inline-flex items-center gap-1.5';
+      });
+    }
+
+    function formatRupiah(num) {
+      const n = Number(num);
+      if (isNaN(n) || n <= 0) return '-';
+      return 'Rp ' + n.toLocaleString('id-ID');
+    }
+
+    async function loadMenuData() {
+      const container = document.getElementById('contentContainer');
+      const endpoint = APPS_SCRIPT_URLS[activeBrand];
+
+      if (!endpoint) {
+        allItems = [];
+        document.getElementById('categoryFilterBar').classList.add('hidden');
+        container.innerHTML = `
+          <div class="p-12 sm:p-16 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200/70 text-blue-600 flex items-center justify-center mx-auto">
+              <i data-lucide="link-2" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-sm font-extrabold text-slate-900">Menunggu Link Database Google Apps Script</h3>
+            <p class="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+              Endpoint untuk <strong class="text-slate-800">${BRAND_META[activeBrand].label}</strong> belum disematkan.
+              Kirimkan link Apps Script Anda untuk langsung dihubungkan ke halaman ini.
+            </p>
+          </div>
+        `;
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="p-12 text-center text-xs font-semibold text-slate-500">
+          Memuat data ${BRAND_META[activeBrand].label} dari Google Apps Script...
+        </div>
+      `;
+
+      try {
+        const res = await fetch(`${endpoint}?action=getMenu&brand=${activeBrand}`);
+        const json = await res.json();
+        allItems = Array.isArray(json.data) ? json.data : (Array.isArray(json) ? json : []);
+        renderCategoryPills();
+        renderItems();
+      } catch (err) {
+        container.innerHTML = `
+          <div class="p-12 text-center text-xs text-rose-600 font-semibold">
+            Gagal memuat data dari Apps Script: ${err.message}
+          </div>
+        `;
+      }
+    }
+
+    function renderCategoryPills() {
+      const bar = document.getElementById('categoryFilterBar');
+      const categories = [...new Set(allItems.map(i => i.category).filter(Boolean))];
+      if (categories.length === 0) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      bar.innerHTML = ['ALL', ...categories].map(cat => {
+        const isAct = cat === activeCategory;
+        const label = cat === 'ALL' ? 'Semua Kategori' : cat;
+        return `<button type="button" onclick="setCategory('${cat.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${isAct ? 'bg-blue-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">${label}</button>`;
+      }).join('');
+    }
+
+    function renderItems() {
+      if (!APPS_SCRIPT_URLS[activeBrand]) return;
+      const container = document.getElementById('contentContainer');
+      const q = (document.getElementById('searchInput').value || '').toLowerCase();
+
+      const filtered = allItems.filter(item => {
+        const matchCat = activeCategory === 'ALL' || item.category === activeCategory;
+        const matchQ = !q || `${item.name || ''} ${item.category || ''} ${item.code || ''}`.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="p-10 text-center text-xs text-slate-400">Tidak ada data menu yang sesuai.</div>`;
+        return;
+      }
+
+      if (activeChannel === 'menu') {
+        container.innerHTML = `
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50/80 text-slate-500 font-bold uppercase tracking-wider text-[10.5px]">
+                  <th class="py-3.5 px-4">No</th>
+                  <th class="py-3.5 px-4">Nama Menu</th>
+                  <th class="py-3.5 px-4">Kategori</th>
+                  <th class="py-3.5 px-4 text-right">Dine In</th>
+                  <th class="py-3.5 px-4 text-right">GrabFood</th>
+                  <th class="py-3.5 px-4 text-right">GoFood</th>
+                  <th class="py-3.5 px-4 text-right">ShopeeFood</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 bg-white">
+                ${filtered.map((item, idx) => `
+                  <tr class="hover:bg-slate-50/70 transition">
+                    <td class="py-3 px-4 font-mono-code text-slate-400">${idx + 1}</td>
+                    <td class="py-3 px-4 font-bold text-slate-900">${item.name || '-'}</td>
+                    <td class="py-3 px-4 text-slate-500">${item.category || '-'}</td>
+                    <td class="py-3 px-4 text-right font-mono-code font-bold text-slate-900">${formatRupiah(item.dinein)}</td>
+                    <td class="py-3 px-4 text-right font-mono-code text-emerald-700">${formatRupiah(item.grabfood)}</td>
+                    <td class="py-3 px-4 text-right font-mono-code text-rose-700">${formatRupiah(item.gofood)}</td>
+                    <td class="py-3 px-4 text-right font-mono-code text-orange-700">${formatRupiah(item.shopeefood)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else {
+        container.innerHTML = `
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50/80 text-slate-500 font-bold uppercase tracking-wider text-[10.5px]">
+                  <th class="py-3.5 px-4 w-14">No</th>
+                  <th class="py-3.5 px-4">Nama Menu</th>
+                  <th class="py-3.5 px-4">Kategori</th>
+                  <th class="py-3.5 px-4 text-right">Harga ${CHANNEL_META[activeChannel].title}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 bg-white">
+                ${filtered.map((item, idx) => `
+                  <tr class="hover:bg-slate-50/70 transition">
+                    <td class="py-3 px-4 font-mono-code text-slate-400">${idx + 1}</td>
+                    <td class="py-3 px-4 font-bold text-slate-900">${item.name || '-'}</td>
+                    <td class="py-3 px-4 text-slate-500">${item.category || '-'}</td>
+                    <td class="py-3 px-4 text-right font-mono-code font-extrabold text-blue-700">${formatRupiah(item[activeChannel])}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      syncHeaderUI();
+      loadMenuData();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
