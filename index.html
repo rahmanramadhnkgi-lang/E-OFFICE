@@ -87,30 +87,27 @@
         0 0 60px -15px rgba(37, 99, 235, 0.35);
     }
     #indonesiaMap {
-      height: 440px;
+      height: 460px;
       width: 100%;
-      background: #0B1120;
+      background: #AADAFF; /* Warna laut cerah */
       z-index: 1;
     }
 
-    /* Custom Leaflet Popup Dark Theme */
+    /* Custom Leaflet Popup Light Theme (Serasi dengan peta cerah) */
     .leaflet-popup-content-wrapper {
-      background: #0F172A;
-      color: #F8FAFC;
-      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: #FFFFFF;
+      color: #0F172A;
+      border: 1px solid #E2E8F0;
       border-radius: 14px;
-      box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.25);
       font-family: 'Plus Jakarta Sans', sans-serif;
     }
     .leaflet-popup-tip {
-      background: #0F172A;
+      background: #FFFFFF;
     }
     .leaflet-popup-close-button {
-      color: #94A3B8 !important;
+      color: #64748B !important;
       padding: 6px 8px 0 0 !important;
-    }
-    .leaflet-container a.leaflet-popup-close-button:hover {
-      color: #FFFFFF !important;
     }
 
     /* Custom Pulse Map Marker */
@@ -475,14 +472,14 @@
           </span>
           <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Lokasi Outlet Gulapadi</h2>
           <p class="text-sm text-slate-400 leading-relaxed">
-            Pilih kota untuk zoom ke titik outlet, lalu klik pin di peta untuk langsung membuka alamat lengkapnya di tab baru.
+            Pilih kota untuk zoom ke titik outlet, atau klik langsung pin di peta untuk membuka alamat lengkapnya di tab baru.
           </p>
         </div>
 
         <!-- Quick Focus City Pills -->
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="resetMap()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition">
-            Semua (Jawa)
+            Semua (Indonesia)
           </button>
           <button type="button" onclick="focusOutlet('bandung')" class="px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500 border border-sky-400/30 text-xs font-bold text-sky-300 hover:text-white transition">
             Bandung
@@ -661,28 +658,28 @@
         name: 'Gulapadi Bandung',
         region: 'Jawa Barat',
         coords: [-6.9218, 107.6071],
-        color: '#38BDF8',
+        color: '#0284C7',
         url: 'https://www.bing.com/search?q=gulapadi%20bandung&qs=n&form=EX0050&sp=-1&ghc=1&lq=0&pq=gulapadi%20bandun&sc=2-15&sk=&cvid=01267EDA5D794A39B782D217C0D9EEC4#&shtp=GetUrl&shid=b0d06dd8-a289-45b7-b7de-36afcdf12219'
       },
       garut: {
         name: 'Gulapadi Garut',
         region: 'Priangan Timur',
         coords: [-7.2166, 107.9087],
-        color: '#34D399',
+        color: '#059669',
         url: 'https://www.bing.com/search?pglt=299&q=gulapadi+garut&cvid=bc3cdb6cf78b485fab5f5c25ad8293e0&gs_lcrp=EgRlZGdlKgYIABBFGDkyBggAEEUYOTIGCAEQABhA0gEINDk3NGowajeoAgCwAgA&FORM=ANNTA1&PC=ASTS#&shtp=GetUrl&shid=b0d06dd8-a289-45b7-b7de-36afcdf12219'
       },
       tasik: {
         name: 'Gulapadi Tasik',
         region: 'Priangan Timur',
         coords: [-7.3274, 108.2207],
-        color: '#FBBF24',
+        color: '#D97706',
         url: 'https://www.bing.com/search?q=gulapadi%20tasik&qs=n&form=EX0050&sp=-1&ghc=1&lq=0&pq=gulapadi%20tasik&sc=2-14&sk=&cvid=2968D2A142C9487AAC2F93E8289B99B3#&shtp=GetUrl&shid=bf3bf095-934c-4aea-9cdb-3a582e3eea5f'
       },
       surabaya: {
         name: 'Gulapadi Surabaya',
         region: 'Jawa Timur',
         coords: [-7.2575, 112.7521],
-        color: '#818CF8',
+        color: '#4F46E5',
         url: 'https://www.bing.com/search?q=gulapadi%20surabaya&qs=n&form=EX0050&sp=-1&ghc=1&lq=0&pq=gulapadi%20surabaya&sc=1-17&sk=&cvid=D3161E4BA76E4B13B82A8E3EAF2D3BB4#&shtp=GetUrl&shid=bf3bf095-934c-4aea-9cdb-3a582e3eea5f'
       }
     };
@@ -692,19 +689,20 @@
 
     function initIndonesiaMap() {
       if (typeof L === 'undefined') return;
+      // Fokus awal: Seluruh Indonesia dari Sabang sampai Merauke
       mapInstance = L.map('indonesiaMap', {
-        center: [-7.2, 110.1],
-        zoom: 7,
+        center: [-2.5, 118],
+        zoom: 5,
         scrollWheelZoom: false
       });
 
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
-        subdomains: 'abcd',
+      // Layer Peta Cerah & Berwarna (Mirip Bing / Google Maps)
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
         maxZoom: 19
       }).addTo(mapInstance);
 
-      // Draw dashed connection line across outlets
+      // Garis penghubung antar outlet
       const routeCoords = [
         OUTLETS.bandung.coords,
         OUTLETS.garut.coords,
@@ -712,13 +710,13 @@
         OUTLETS.surabaya.coords
       ];
       L.polyline(routeCoords, {
-        color: '#38BDF8',
-        weight: 2,
-        opacity: 0.45,
+        color: '#2563EB',
+        weight: 2.5,
+        opacity: 0.75,
         dashArray: '6, 8'
       }).addTo(mapInstance);
 
-      // Add interactive pulsing markers
+      // Pin Lokasi Interaktif
       Object.entries(OUTLETS).forEach(([key, outlet]) => {
         const icon = L.divIcon({
           className: 'custom-pin',
@@ -732,20 +730,25 @@
         });
 
         const marker = L.marker(outlet.coords, { icon }).addTo(mapInstance);
+
+        // Tooltip nama kota saat kursor diarahkan (hover)
+        marker.bindTooltip(`<b>${outlet.name}</b>`, { direction: 'top', offset: [0, -10] });
+
+        // Popup info
         marker.bindPopup(`
           <div style="min-width: 190px; padding: 2px;">
             <div style="font-size:10px; font-weight:700; color:${outlet.color}; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:2px;">${outlet.region}</div>
-            <div style="font-size:14px; font-weight:800; color:#FFFFFF; margin-bottom:8px;">${outlet.name}</div>
+            <div style="font-size:14px; font-weight:800; color:#0F172A; margin-bottom:8px;">${outlet.name}</div>
             <a href="${outlet.url}" target="_blank" rel="noopener noreferrer"
-               style="display:inline-flex; align-items:center; justify-content:center; width:100%; padding:7px 10px; border-radius:8px; background:${outlet.color}; color:#0F172A; font-size:11px; font-weight:800; text-decoration:none;">
+               style="display:inline-flex; align-items:center; justify-content:center; width:100%; padding:7px 10px; border-radius:8px; background:#0F172A; color:#FFFFFF; font-size:11px; font-weight:700; text-decoration:none;">
               Buka Alamat Lengkap →
             </a>
           </div>
         `);
 
-        // Also open popup on click
+        // Saat pin diklik langsung membuka alamatnya di tab baru
         marker.on('click', () => {
-          marker.openPopup();
+          window.open(outlet.url, '_blank', 'noopener,noreferrer');
         });
 
         markersMap[key] = marker;
@@ -762,7 +765,7 @@
 
     function resetMap() {
       if (!mapInstance) return;
-      mapInstance.flyTo([-7.2, 110.1], 7, { duration: 1 });
+      mapInstance.flyTo([-2.5, 118], 5, { duration: 1 });
       mapInstance.closePopup();
     }
 
