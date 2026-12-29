@@ -64,7 +64,7 @@
       backdrop-filter: blur(12px);
     }
 
-    /* 3D Frame for Real Satellite Map */
+    /* Flat & Accurate Frame for Real Satellite Map */
     .map-3d-wrapper {
       perspective: 1400px;
     }
@@ -75,12 +75,10 @@
         0 30px 60px -20px rgba(0, 0, 0, 0.7),
         0 0 0 1px rgba(56, 189, 248, 0.15),
         0 0 55px -15px rgba(37, 99, 235, 0.32);
-      transform: rotateX(3deg);
-      transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.45s ease;
+      transition: box-shadow 0.45s ease;
       overflow: hidden;
     }
     .map-3d-frame:hover {
-      transform: rotateX(0deg);
       box-shadow:
         0 36px 70px -20px rgba(0, 0, 0, 0.8),
         0 0 0 1px rgba(56, 189, 248, 0.4),
@@ -833,11 +831,11 @@
         <div class="space-y-3 max-w-2xl">
           <span class="inline-flex items-center gap-2 text-[11px] font-mono-code font-semibold tracking-wider text-sky-400 uppercase bg-sky-500/10 border border-sky-400/20 px-3 py-1 rounded-full">
             <i data-lucide="satellite" class="w-3.5 h-3.5"></i>
-            Peta Satelit 3D & Navigasi Rute
+            Peta Satelit & Navigasi Rute
           </span>
           <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Lokasi Outlet Gulapadi</h2>
           <p class="text-sm text-slate-400 leading-relaxed">
-            Klik kota di bawah untuk zoom ke citra satelit lokasi outlet, atau gunakan tombol <strong class="text-white">Rute dari Lokasi Saya</strong> untuk menarik garis dari GPS Anda menuju cabang.
+            Klik langsung pin lokasi di peta atau kota di bawah untuk zoom ke citra satelit gedung outlet, atau gunakan tombol <strong class="text-white">Rute dari Lokasi Saya</strong> untuk menarik garis dari GPS Anda menuju cabang.
           </p>
         </div>
 
@@ -861,7 +859,7 @@
         </div>
       </div>
 
-      <!-- Real Satellite Map in 3D Perspective Frame -->
+      <!-- Real Satellite Map Frame -->
       <div class="map-3d-wrapper">
         <div class="map-3d-frame">
           <div id="indonesiaMap"></div>
@@ -1137,7 +1135,7 @@
         dashArray: '6, 8'
       }).addTo(mapInstance);
 
-      // Pin Lokasi Interaktif
+      // Pin Lokasi Interaktif (Otomatis Zoom Satelit saat Pin Diklik)
       Object.entries(OUTLETS).forEach(([key, outlet]) => {
         const icon = L.divIcon({
           className: 'custom-pin',
@@ -1170,16 +1168,22 @@
           </div>
         `);
 
+        // Otomatis zoom ke citra satelit saat pin diklik
+        marker.on('click', () => {
+          mapInstance.flyTo(outlet.coords, 18, { duration: 1.2 });
+          setTimeout(() => marker.openPopup(), 900);
+        });
+
         markersMap[key] = marker;
       });
     }
 
     function focusOutlet(key) {
       if (!mapInstance || !OUTLETS[key]) return;
-      mapInstance.flyTo(OUTLETS[key].coords, 15, { duration: 1.2 });
+      mapInstance.flyTo(OUTLETS[key].coords, 18, { duration: 1.2 });
       setTimeout(() => {
         if (markersMap[key]) markersMap[key].openPopup();
-      }, 750);
+      }, 900);
     }
 
     function resetMap() {
