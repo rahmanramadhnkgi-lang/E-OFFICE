@@ -6,6 +6,9 @@
   <title>Collega Group — Enterprise Operations & Division Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Leaflet Real Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -61,41 +64,82 @@
       backdrop-filter: blur(12px);
     }
 
-    /* 3D Isometric Map Stage */
-    .stage-3d {
-      perspective: 1200px;
+    /* 3D Frame for Real Indonesia Map */
+    .map-3d-wrapper {
+      perspective: 1400px;
     }
-    .plane-3d {
-      transform: rotateX(56deg) rotateZ(-22deg);
-      transform-style: preserve-3d;
-      background-color: #0F172A;
-      background-image:
-        linear-gradient(rgba(56, 189, 248, 0.16) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(56, 189, 248, 0.16) 1px, transparent 1px),
-        radial-gradient(circle at 50% 50%, rgba(21, 70, 82, 0.7), rgba(11, 17, 32, 0.95));
-      background-size: 36px 36px, 36px 36px, 100% 100%;
-      box-shadow:
-        -18px 26px 40px rgba(0, 0, 0, 0.45),
-        inset 0 0 60px rgba(56, 189, 248, 0.12);
+    .map-3d-frame {
+      border-radius: 24px;
       border: 1px solid rgba(148, 163, 184, 0.25);
-      transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+      box-shadow:
+        0 30px 60px -20px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(56, 189, 248, 0.12),
+        0 0 50px -15px rgba(37, 99, 235, 0.28);
+      transform: rotateX(4deg);
+      transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.45s ease;
+      overflow: hidden;
     }
-    .stage-3d:hover .plane-3d {
-      transform: rotateX(48deg) rotateZ(-16deg) scale(1.02);
+    .map-3d-frame:hover {
+      transform: rotateX(0deg);
+      box-shadow:
+        0 36px 70px -20px rgba(0, 0, 0, 0.75),
+        0 0 0 1px rgba(56, 189, 248, 0.35),
+        0 0 60px -15px rgba(37, 99, 235, 0.35);
     }
-    .pin-3d {
-      transform: rotateZ(22deg) rotateX(-56deg) translateY(-10px);
-      transform-style: preserve-3d;
-      transition: transform 0.35s ease;
+    #indonesiaMap {
+      height: 440px;
+      width: 100%;
+      background: #0B1120;
+      z-index: 1;
     }
-    .stage-3d:hover .pin-3d {
-      transform: rotateZ(16deg) rotateX(-48deg) translateY(-16px);
+
+    /* Custom Leaflet Popup Dark Theme */
+    .leaflet-popup-content-wrapper {
+      background: #0F172A;
+      color: #F8FAFC;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 14px;
+      box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.6);
+      font-family: 'Plus Jakarta Sans', sans-serif;
     }
-    .pin-pillar {
-      width: 2px;
-      height: 36px;
-      background: linear-gradient(to top, rgba(56, 189, 248, 0), rgba(56, 189, 248, 0.95));
-      margin: 0 auto;
+    .leaflet-popup-tip {
+      background: #0F172A;
+    }
+    .leaflet-popup-close-button {
+      color: #94A3B8 !important;
+      padding: 6px 8px 0 0 !important;
+    }
+    .leaflet-container a.leaflet-popup-close-button:hover {
+      color: #FFFFFF !important;
+    }
+
+    /* Custom Pulse Map Marker */
+    .custom-pin {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .custom-pin-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 0 12px currentColor;
+      z-index: 2;
+    }
+    .custom-pin-ring {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      opacity: 0.45;
+      animation: pin-pulse 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+      z-index: 1;
+    }
+    @keyframes pin-pulse {
+      0% { transform: scale(0.5); opacity: 0.7; }
+      100% { transform: scale(1.6); opacity: 0; }
     }
 
     @keyframes pulse-soft {
@@ -133,7 +177,7 @@
 
       <nav class="hidden lg:flex items-center gap-6 text-xs font-semibold text-slate-600">
         <a href="#divisi-portal" class="hover:text-slate-900 transition">Portal Divisi</a>
-        <a href="#lokasi-outlet" class="hover:text-slate-900 transition">Lokasi Outlet</a>
+        <a href="#lokasi-outlet" class="hover:text-slate-900 transition">Peta Indonesia</a>
         <a href="#alur-operasional" class="hover:text-slate-900 transition">Alur Terpadu</a>
       </nav>
 
@@ -181,7 +225,7 @@
           </a>
           <a href="#lokasi-outlet" class="h-11 px-5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-bold inline-flex items-center gap-2 backdrop-blur-md transition no-underline">
             <i data-lucide="map" class="w-4 h-4 text-[#E5C687]"></i>
-            <span>Jelajahi Lokasi Outlet 3D</span>
+            <span>Peta Lokasi Outlet</span>
           </a>
         </div>
       </div>
@@ -417,81 +461,53 @@
     </div>
   </main>
 
-  <!-- 3D OUTLET LOCATIONS SHOWCASE -->
+  <!-- REAL INDONESIA MAP SECTION -->
   <section id="lokasi-outlet" class="bg-slate-950 text-white py-20 sm:py-24 border-y border-slate-800 relative overflow-hidden">
     <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(37,99,235,0.16),transparent_45%),radial-gradient(circle_at_bottom_left,rgba(21,70,82,0.35),transparent_50%)] pointer-events-none"></div>
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-8 relative z-10 space-y-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 relative z-10 space-y-10">
       <!-- Header -->
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div class="space-y-3 max-w-2xl">
           <span class="inline-flex items-center gap-2 text-[11px] font-mono-code font-semibold tracking-wider text-sky-400 uppercase bg-sky-500/10 border border-sky-400/20 px-3 py-1 rounded-full">
             <i data-lucide="globe" class="w-3.5 h-3.5"></i>
-            Jaringan Wilayah Operasional 3D
+            Peta Indonesia Interaktif
           </span>
           <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Lokasi Outlet Gulapadi</h2>
           <p class="text-sm text-slate-400 leading-relaxed">
-            Pantau persebaran titik outlet utama Collega Group & Gulapadi di Jawa Barat hingga Jawa Timur dengan akses cepat menuju peta lokasi.
+            Pilih kota untuk zoom ke titik outlet, lalu klik pin di peta untuk langsung membuka alamat lengkapnya di tab baru.
           </p>
         </div>
-        <div class="text-xs font-mono-code text-slate-400 bg-slate-900/80 border border-slate-800 px-4 py-2.5 rounded-xl flex items-center gap-2 shrink-0">
-          <span class="w-2 h-2 rounded-full bg-sky-400 live-dot"></span>
-          <span>Arahkan kursor ke peta untuk efek 3D</span>
+
+        <!-- Quick Focus City Pills -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="resetMap()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition">
+            Semua (Jawa)
+          </button>
+          <button type="button" onclick="focusOutlet('bandung')" class="px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500 border border-sky-400/30 text-xs font-bold text-sky-300 hover:text-white transition">
+            Bandung
+          </button>
+          <button type="button" onclick="focusOutlet('garut')" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 border border-emerald-400/30 text-xs font-bold text-emerald-300 hover:text-white transition">
+            Garut
+          </button>
+          <button type="button" onclick="focusOutlet('tasik')" class="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500 border border-amber-400/30 text-xs font-bold text-amber-300 hover:text-white transition">
+            Tasikmalaya
+          </button>
+          <button type="button" onclick="focusOutlet('surabaya')" class="px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500 border border-indigo-400/30 text-xs font-bold text-indigo-300 hover:text-white transition">
+            Surabaya
+          </button>
         </div>
       </div>
 
-      <!-- 3D Isometric Stage -->
-      <div class="stage-3d py-10 flex items-center justify-center">
-        <div class="plane-3d relative w-full max-w-4xl h-64 sm:h-80 rounded-3xl">
-          <!-- Connection Route SVG -->
-          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 800 320" preserveAspectRatio="none">
-            <path d="M 180 140 Q 290 120 340 190 T 500 215 T 660 155" fill="none" stroke="rgba(56,189,248,0.5)" stroke-width="2.5" stroke-dasharray="8 8" />
-          </svg>
-
-          <!-- PIN: BANDUNG -->
-          <a href="https://www.bing.com/search?q=gulapadi%20bandung&qs=n&form=EX0050&sp=-1&ghc=1&lq=0&pq=gulapadi%20bandun&sc=2-15&sk=&cvid=01267EDA5D794A39B782D217C0D9EEC4#&shtp=GetUrl&shid=b0d06dd8-a289-45b7-b7de-36afcdf12219" target="_blank" rel="noopener noreferrer"
-             class="pin-3d absolute left-[22%] top-[40%] -translate-x-1/2 -translate-y-full text-center group no-underline">
-            <div class="px-3 py-1.5 rounded-xl bg-slate-900/95 border border-sky-400/50 text-white text-[11px] font-bold shadow-xl shadow-sky-500/20 whitespace-nowrap group-hover:bg-sky-500 transition">
-              Gulapadi Bandung
-            </div>
-            <div class="pin-pillar"></div>
-            <div class="w-3.5 h-3.5 rounded-full bg-sky-400 mx-auto ring-4 ring-sky-400/25"></div>
-          </a>
-
-          <!-- PIN: GARUT -->
-          <a href="https://www.bing.com/search?pglt=299&q=gulapadi+garut&cvid=bc3cdb6cf78b485fab5f5c25ad8293e0&gs_lcrp=EgRlZGdlKgYIABBFGDkyBggAEEUYOTIGCAEQABhA0gEINDk3NGowajeoAgCwAgA&FORM=ANNTA1&PC=ASTS#&shtp=GetUrl&shid=b0d06dd8-a289-45b7-b7de-36afcdf12219" target="_blank" rel="noopener noreferrer"
-             class="pin-3d absolute left-[42%] top-[58%] -translate-x-1/2 -translate-y-full text-center group no-underline">
-            <div class="px-3 py-1.5 rounded-xl bg-slate-900/95 border border-emerald-400/50 text-white text-[11px] font-bold shadow-xl shadow-emerald-500/20 whitespace-nowrap group-hover:bg-emerald-500 transition">
-              Gulapadi Garut
-            </div>
-            <div class="pin-pillar" style="background: linear-gradient(to top, rgba(52,211,153,0), rgba(52,211,153,0.95));"></div>
-            <div class="w-3.5 h-3.5 rounded-full bg-emerald-400 mx-auto ring-4 ring-emerald-400/25"></div>
-          </a>
-
-          <!-- PIN: TASIKMALAYA -->
-          <a href="https://www.bing.com/search?q=gulapadi%20tasik&qs=n&form=EX0050&sp=-1&ghc=1&lq=0&pq=gulapadi%20tasik&sc=2-14&sk=&cvid=2968D2A142C9487AAC2F93E8289B99B3#&shtp=GetUrl&shid=bf3bf095-934c-4aea-9cdb-3a582e3eea5f" target="_blank" rel="noopener noreferrer"
-             class="pin-3d absolute left-[62%] top-[66%] -translate-x-1/2 -translate-y-full text-center group no-underline">
-            <div class="px-3 py-1.5 rounded-xl bg-slate-900/95 border border-amber-400/50 text-white text-[11px] font-bold shadow-xl shadow-amber-500/20 whitespace-nowrap group-hover:bg-amber-500 transition">
-              Gulapadi Tasik
-            </div>
-            <div class="pin-pillar" style="background: linear-gradient(to top, rgba(251,191,36,0), rgba(251,191,36,0.95));"></div>
-            <div class="w-3.5 h-3.5 rounded-full bg-amber-400 mx-auto ring-4 ring-amber-400/25"></div>
-          </a>
-
-          <!-- PIN: SURABAYA -->
-          <a href="https://www.bing.com/search?q=gulapadi%20surabaya&qs=n&form=EX0050&sp=-1&ghc=1&lq=0&pq=gulapadi%20surabaya&sc=1-17&sk=&cvid=D3161E4BA76E4B13B82A8E3EAF2D3BB4#&shtp=GetUrl&shid=bf3bf095-934c-4aea-9cdb-3a582e3eea5f" target="_blank" rel="noopener noreferrer"
-             class="pin-3d absolute left-[82%] top-[46%] -translate-x-1/2 -translate-y-full text-center group no-underline">
-            <div class="px-3 py-1.5 rounded-xl bg-slate-900/95 border border-indigo-400/50 text-white text-[11px] font-bold shadow-xl shadow-indigo-500/20 whitespace-nowrap group-hover:bg-indigo-500 transition">
-              Gulapadi Surabaya
-            </div>
-            <div class="pin-pillar" style="background: linear-gradient(to top, rgba(129,140,248,0), rgba(129,140,248,0.95));"></div>
-            <div class="w-3.5 h-3.5 rounded-full bg-indigo-400 mx-auto ring-4 ring-indigo-400/25"></div>
-          </a>
+      <!-- Real Map in 3D Perspective Frame -->
+      <div class="map-3d-wrapper">
+        <div class="map-3d-frame">
+          <div id="indonesiaMap"></div>
         </div>
       </div>
 
       <!-- 4 Outlet Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pt-2">
         <!-- Bandung -->
         <div class="bg-slate-900/70 border border-slate-800 hover:border-sky-500/50 rounded-2xl p-5 flex flex-col justify-between gap-4 transition group backdrop-blur-sm">
           <div class="space-y-2">
@@ -506,7 +522,7 @@
           </div>
           <a href="https://www.bing.com/search?q=gulapadi%20bandung&qs=n&form=EX0050&sp=-1&ghc=1&lq=0&pq=gulapadi%20bandun&sc=2-15&sk=&cvid=01267EDA5D794A39B782D217C0D9EEC4#&shtp=GetUrl&shid=b0d06dd8-a289-45b7-b7de-36afcdf12219" target="_blank" rel="noopener noreferrer"
              class="h-10 px-3.5 rounded-xl bg-slate-800 hover:bg-sky-600 text-white text-xs font-bold inline-flex items-center justify-between transition no-underline">
-            <span>Lihat Lokasi</span>
+            <span>Buka Alamat</span>
             <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
           </a>
         </div>
@@ -525,7 +541,7 @@
           </div>
           <a href="https://www.bing.com/search?pglt=299&q=gulapadi+garut&cvid=bc3cdb6cf78b485fab5f5c25ad8293e0&gs_lcrp=EgRlZGdlKgYIABBFGDkyBggAEEUYOTIGCAEQABhA0gEINDk3NGowajeoAgCwAgA&FORM=ANNTA1&PC=ASTS#&shtp=GetUrl&shid=b0d06dd8-a289-45b7-b7de-36afcdf12219" target="_blank" rel="noopener noreferrer"
              class="h-10 px-3.5 rounded-xl bg-slate-800 hover:bg-emerald-600 text-white text-xs font-bold inline-flex items-center justify-between transition no-underline">
-            <span>Lihat Lokasi</span>
+            <span>Buka Alamat</span>
             <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
           </a>
         </div>
@@ -544,7 +560,7 @@
           </div>
           <a href="https://www.bing.com/search?q=gulapadi%20tasik&qs=n&form=EX0050&sp=-1&ghc=1&lq=0&pq=gulapadi%20tasik&sc=2-14&sk=&cvid=2968D2A142C9487AAC2F93E8289B99B3#&shtp=GetUrl&shid=bf3bf095-934c-4aea-9cdb-3a582e3eea5f" target="_blank" rel="noopener noreferrer"
              class="h-10 px-3.5 rounded-xl bg-slate-800 hover:bg-amber-600 text-white text-xs font-bold inline-flex items-center justify-between transition no-underline">
-            <span>Lihat Lokasi</span>
+            <span>Buka Alamat</span>
             <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
           </a>
         </div>
@@ -563,7 +579,7 @@
           </div>
           <a href="https://www.bing.com/search?q=gulapadi%20surabaya&qs=n&form=EX0050&sp=-1&ghc=1&lq=0&pq=gulapadi%20surabaya&sc=1-17&sk=&cvid=D3161E4BA76E4B13B82A8E3EAF2D3BB4#&shtp=GetUrl&shid=bf3bf095-934c-4aea-9cdb-3a582e3eea5f" target="_blank" rel="noopener noreferrer"
              class="h-10 px-3.5 rounded-xl bg-slate-800 hover:bg-indigo-600 text-white text-xs font-bold inline-flex items-center justify-between transition no-underline">
-            <span>Lihat Lokasi</span>
+            <span>Buka Alamat</span>
             <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
           </a>
         </div>
@@ -639,6 +655,117 @@
       window.location.reload();
     }
 
+    // Real Indonesia Map Data (Leaflet)
+    const OUTLETS = {
+      bandung: {
+        name: 'Gulapadi Bandung',
+        region: 'Jawa Barat',
+        coords: [-6.9218, 107.6071],
+        color: '#38BDF8',
+        url: 'https://www.bing.com/search?q=gulapadi%20bandung&qs=n&form=EX0050&sp=-1&ghc=1&lq=0&pq=gulapadi%20bandun&sc=2-15&sk=&cvid=01267EDA5D794A39B782D217C0D9EEC4#&shtp=GetUrl&shid=b0d06dd8-a289-45b7-b7de-36afcdf12219'
+      },
+      garut: {
+        name: 'Gulapadi Garut',
+        region: 'Priangan Timur',
+        coords: [-7.2166, 107.9087],
+        color: '#34D399',
+        url: 'https://www.bing.com/search?pglt=299&q=gulapadi+garut&cvid=bc3cdb6cf78b485fab5f5c25ad8293e0&gs_lcrp=EgRlZGdlKgYIABBFGDkyBggAEEUYOTIGCAEQABhA0gEINDk3NGowajeoAgCwAgA&FORM=ANNTA1&PC=ASTS#&shtp=GetUrl&shid=b0d06dd8-a289-45b7-b7de-36afcdf12219'
+      },
+      tasik: {
+        name: 'Gulapadi Tasik',
+        region: 'Priangan Timur',
+        coords: [-7.3274, 108.2207],
+        color: '#FBBF24',
+        url: 'https://www.bing.com/search?q=gulapadi%20tasik&qs=n&form=EX0050&sp=-1&ghc=1&lq=0&pq=gulapadi%20tasik&sc=2-14&sk=&cvid=2968D2A142C9487AAC2F93E8289B99B3#&shtp=GetUrl&shid=bf3bf095-934c-4aea-9cdb-3a582e3eea5f'
+      },
+      surabaya: {
+        name: 'Gulapadi Surabaya',
+        region: 'Jawa Timur',
+        coords: [-7.2575, 112.7521],
+        color: '#818CF8',
+        url: 'https://www.bing.com/search?q=gulapadi%20surabaya&qs=n&form=EX0050&sp=-1&ghc=1&lq=0&pq=gulapadi%20surabaya&sc=1-17&sk=&cvid=D3161E4BA76E4B13B82A8E3EAF2D3BB4#&shtp=GetUrl&shid=bf3bf095-934c-4aea-9cdb-3a582e3eea5f'
+      }
+    };
+
+    let mapInstance = null;
+    const markersMap = {};
+
+    function initIndonesiaMap() {
+      if (typeof L === 'undefined') return;
+      mapInstance = L.map('indonesiaMap', {
+        center: [-7.2, 110.1],
+        zoom: 7,
+        scrollWheelZoom: false
+      });
+
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        subdomains: 'abcd',
+        maxZoom: 19
+      }).addTo(mapInstance);
+
+      // Draw dashed connection line across outlets
+      const routeCoords = [
+        OUTLETS.bandung.coords,
+        OUTLETS.garut.coords,
+        OUTLETS.tasik.coords,
+        OUTLETS.surabaya.coords
+      ];
+      L.polyline(routeCoords, {
+        color: '#38BDF8',
+        weight: 2,
+        opacity: 0.45,
+        dashArray: '6, 8'
+      }).addTo(mapInstance);
+
+      // Add interactive pulsing markers
+      Object.entries(OUTLETS).forEach(([key, outlet]) => {
+        const icon = L.divIcon({
+          className: 'custom-pin',
+          html: `
+            <span class="custom-pin-ring" style="background:${outlet.color};"></span>
+            <span class="custom-pin-dot" style="background:${outlet.color}; color:${outlet.color};"></span>
+          `,
+          iconSize: [24, 24],
+          iconAnchor: [12, 12],
+          popupAnchor: [0, -14]
+        });
+
+        const marker = L.marker(outlet.coords, { icon }).addTo(mapInstance);
+        marker.bindPopup(`
+          <div style="min-width: 190px; padding: 2px;">
+            <div style="font-size:10px; font-weight:700; color:${outlet.color}; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:2px;">${outlet.region}</div>
+            <div style="font-size:14px; font-weight:800; color:#FFFFFF; margin-bottom:8px;">${outlet.name}</div>
+            <a href="${outlet.url}" target="_blank" rel="noopener noreferrer"
+               style="display:inline-flex; align-items:center; justify-content:center; width:100%; padding:7px 10px; border-radius:8px; background:${outlet.color}; color:#0F172A; font-size:11px; font-weight:800; text-decoration:none;">
+              Buka Alamat Lengkap →
+            </a>
+          </div>
+        `);
+
+        // Also open popup on click
+        marker.on('click', () => {
+          marker.openPopup();
+        });
+
+        markersMap[key] = marker;
+      });
+    }
+
+    function focusOutlet(key) {
+      if (!mapInstance || !OUTLETS[key]) return;
+      mapInstance.flyTo(OUTLETS[key].coords, 11, { duration: 1.1 });
+      setTimeout(() => {
+        if (markersMap[key]) markersMap[key].openPopup();
+      }, 650);
+    }
+
+    function resetMap() {
+      if (!mapInstance) return;
+      mapInstance.flyTo([-7.2, 110.1], 7, { duration: 1 });
+      mapInstance.closePopup();
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       const raw = localStorage.getItem('kgi_portal_session') || sessionStorage.getItem('kgi_portal_session');
       if (raw) {
@@ -703,6 +830,7 @@
         });
       });
 
+      initIndonesiaMap();
       if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
     });
   </script>
